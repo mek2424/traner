@@ -4325,7 +4325,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-11-28 13:36";
+const APP_VERSION = "2026-11-30 00:07";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -19718,7 +19718,10 @@ function renderEstimateInput(itemId, memberId, value, unit, dis) {
     ${renderTimeUnitSelect(null, null, unit, "min", dis, unitAttrs)}
   </span>`;
 }
-/** `extraHtml` se vloží na konec řádku s dávkováním — používá to skupina pro pilulku s časem. */
+/** `extraHtml` se vloží na konec řádku s dávkováním — používá to skupina pro pilulku s časem.
+    Kolo 55: odhad u cviku na opakování stojí v řádku samostatně, ne v nezalomitelném bloku
+    s přepínačem a opakováním — na telefonu pod ~395 px se blok do karty nevešel a karta odhad
+    ořízla („5 mi“). Takhle se zalomí sám a na úzkém displeji si stoupne vedle „Sérií“. */
 function renderModeSeriesControls(row, dis, extraHtml) {
   const mode = row.mode || "time";
   const seriesCount = row.seriesCount || 1;
@@ -19732,9 +19735,9 @@ function renderModeSeriesControls(row, dis, extraHtml) {
         ${row.isGroup ? "" : (mode === "time"
           ? `<input class="seq-duration" type="number" min="1" value="${row.duration || 1}" data-field="duration" data-itemid="${esc(row.itemId)}" ${dis}>
              ${renderTimeUnitSelect("durationUnit", row.itemId, row.durationUnit, "min", dis)}`
-          : `<input type="text" class="seq-reps-input" placeholder="např. 3×12" value="${esc(row.reps || "")}" data-field="reps" data-itemid="${esc(row.itemId)}" ${dis}>
-             ${renderEstimateInput(row.itemId, null, row.estimate, row.estimateUnit, dis)}`)}
+          : `<input type="text" class="seq-reps-input" placeholder="např. 3×12" value="${esc(row.reps || "")}" data-field="reps" data-itemid="${esc(row.itemId)}" ${dis}>`)}
       </div>
+      ${!row.isGroup && mode === "reps" ? renderEstimateInput(row.itemId, null, row.estimate, row.estimateUnit, dis) : ""}
       <div class="seq-dosage-group seq-series-row">
         <label>Sérií <input type="number" min="1" value="${seriesCount}" data-field="seriesCount" data-itemid="${esc(row.itemId)}" ${dis}></label>
       </div>
