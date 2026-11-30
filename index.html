@@ -210,6 +210,10 @@ body.dark-mode{
 .dl-lepik{position:relative;}
 .dl-lepik textarea{display:block;width:100%;min-height:58px;margin:0;padding:8px 12px 20px;border:1.5px solid #E2C55A;border-radius:10px 10px 10px 18px;background:#FFF1A6;color:#1F3A7A;font:400 16px/1.4 var(--font-body);resize:none;}
 .dl-lepik textarea::placeholder{color:#8A8360;}
+.dl-lepik.s-ikonou textarea{padding-left:38px;}
+.dl-lepik .dl-ikona{position:absolute;left:12px;top:10px;width:18px;height:18px;font-size:15px;color:#8A8360;pointer-events:none;}
+.dl-lepik svg.dl-ikona{color:#C74F1E;}
+.dl-priste{margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--line);}
 .denik-lista textarea:focus{outline:2px solid var(--chalk);outline-offset:1px;}
 @media (prefers-reduced-motion: reduce){
   .denik-lista.in{animation:none;transform:none;}
@@ -245,6 +249,66 @@ body.dark-mode{
 .lp-zbyva{position:absolute;right:12px;bottom:5px;font:600 12px var(--font-body);color:#8A8360;}
 .lp-zbyva.malo{color:#C0392B;}
 .denik-lepik :focus-visible,.ds-lepik :focus-visible{outline:2px solid #1F3A7A;outline-offset:2px;border-radius:3px;}
+/* LEPÍK PŘÍŠTĚ (kolo 56) — čemu se věnovat příště. Stejný papír jako lepík Doladit (.denik-lepik).
+   Kroužek vlevo nese barvu zaměření (víc zaměření = dílky jako koláč): ťuk = vějíř zaměření,
+   podržení = tužka položku přeškrtne a odlepí. Na telefonu se píše přes oranžové plovoucí tlačítko,
+   na počítači přes tlačítko v liště vedle Deníčku. */
+.priste-ikona{width:20px;height:20px;display:block;flex:none;}
+.btn.priste-vstup{padding:0;display:inline-grid;place-items:center;}
+.priste-pocet{position:absolute;top:-9px;right:-9px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:10px 10px 10px 3px;background:#FFF1A6;border:1px solid #E2C55A;color:#1F3A7A;font:700 12px/19px var(--font-body);text-align:center;transform:rotate(4deg);box-shadow:0 2px 3px rgba(0,0,0,.2);pointer-events:none;}
+#newTrainingBtn{position:relative;overflow:visible;}
+.priste-lepik{max-width:560px;}
+.priste-lepik .lp-papir{padding:6px 12px 26px;}
+.pr-hlava{display:flex;align-items:center;gap:8px;color:#6F6845;font-size:calc(var(--lp-v) - 3px);line-height:1.3;margin-bottom:1px;}
+.pr-hlava .priste-ikona{width:18px;height:18px;color:#C74F1E;}
+.pr-hlava .pr-n{font:700 11px/16px var(--font-body);background:#1F3A7A;color:#FFF1A6;border-radius:8px;padding:0 6px;}
+.pr-radek{display:flex;align-items:flex-start;gap:4px;}
+.pr-kr{flex:none;width:40px;height:var(--lp-r);margin:0 0 0 -10px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
+.pr-kr svg{width:16px;height:16px;display:block;overflow:visible;}
+.pr-text{flex:1;min-width:0;cursor:text;overflow-wrap:anywhere;}
+.pr-text.zkraceny{cursor:pointer;}
+.pr-t{background:linear-gradient(#1F3A7A,#1F3A7A) no-repeat 0 58%/0% 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.pr-radek.skrtam .pr-t{animation:prSkrt .6s linear forwards;}
+@keyframes prSkrt{to{background-size:100% 2px;}}
+.pr-radek.skrtnuto .pr-t{background-size:100% 2px;color:rgba(31,58,122,.5);}
+.pr-radek.odlepuje{animation:prOdlep .45s ease-in forwards;}
+@keyframes prOdlep{to{opacity:0;transform:translateX(34px) rotate(5deg);}}
+.pr-dalsi{display:inline-flex;align-items:center;gap:5px;margin:2px 0 0 26px;padding:2px 0;border:0;background:transparent;font:600 13px var(--font-body);color:#6F6845;cursor:pointer;}
+.pr-radek .lp-pole{flex:1;min-width:0;}
+/* plovoucí tlačítko — jen telefon, jen Moje tréninky (stejné místo jako „Přidat“ v Knihovně) */
+.priste-fab{display:none;}
+@media(max-width:640px){
+  .btn.priste-vstup{display:none;}
+  .priste-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:50%;border:0;background:var(--chalk);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(27,36,48,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .priste-fab .priste-ikona{width:28px;height:28px;}
+  #trainingsView.s-fab{padding-bottom:76px;}
+}
+/* lísteček na psaní */
+.priste-listek-wrap{position:fixed;inset:0;z-index:61;}
+.pl-scrim{position:absolute;inset:0;background:rgba(27,36,48,.25);}
+.pl-karta{position:absolute;margin:0;width:min(360px,calc(100vw - 32px));transform:rotate(-.7deg);}
+.pl-karta .lp-papir{padding:6px 12px 30px;}
+.pl-karta .lp-pole{min-height:calc(var(--lp-r) * 2);}
+.pl-ulozit{position:absolute;right:8px;bottom:5px;width:32px;height:32px;border-radius:50%;border:0;background:#1F3A7A;color:#FFF1A6;font-size:14px;cursor:pointer;}
+.pl-karta .lp-zbyva{right:48px;}
+.pl-letici{position:fixed;z-index:62;margin:0;pointer-events:none;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}
+/* vějíř zaměření */
+.priste-vejir{position:fixed;inset:0;z-index:63;}
+.pv-scrim{position:absolute;inset:0;background:rgba(27,36,48,.2);}
+.pv-kap{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 9px;box-sizing:border-box;border-radius:17px;border:1.5px solid var(--c);background:var(--card);color:var(--ink);font:700 13px var(--font-body);white-space:nowrap;box-shadow:0 2px 7px rgba(0,0,0,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pv-kap i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;display:grid;place-items:center;font-size:8px;color:transparent;font-style:normal;}
+.pv-kap.on{background:var(--c);color:var(--pv-text,#fff);}
+.pv-kap.on i{background:var(--pv-text,#fff);color:var(--c);}
+.pv-kap.on i::before{content:"✓";font-weight:900;}
+.pv-kruh{position:absolute;overflow:visible;pointer-events:none;}
+.pv-kruh circle{fill:none;stroke:var(--chalk);stroke-width:3;stroke-linecap:round;}
+.pv-kruh.bezi circle{animation:pvKruh var(--pv-cas,1.5s) linear forwards;}
+@keyframes pvKruh{from{stroke-dashoffset:0;}to{stroke-dashoffset:var(--pv-obvod);}}
+@media (prefers-reduced-motion:no-preference){
+  .pv-kap{animation:pvKap .32s cubic-bezier(.2,1.3,.5,1) both;animation-delay:calc(var(--i) * 35ms);}
+}
+@keyframes pvKap{from{opacity:0;transform:translate(var(--ox),var(--oy)) scale(.3);}}
+@media (prefers-reduced-motion:reduce){ .pr-radek.skrtam .pr-t{animation-duration:.6s;} .pr-radek.odlepuje{animation:none;opacity:0;} .pl-letici{transition:none;} }
 /* počítač: lepík nahoře v levém sloupci, nad „Přidat z knihovny“ (panel se dál drží při posouvání) */
 @media(min-width:860px){
   /* druhý řádek pružný: výška seznamu cvičení se nerozloží do řádku s lepíkem (panel by odjel dolů) */
@@ -2614,8 +2678,9 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       <div class="toolbar">
         <h2 style="flex:1;font-size:24px;color:var(--court);">Tréninky</h2>
         <button class="btn btn-icon denik-vstup hidden" id="denikVstupBtn" aria-label="Deníček" title="Deníček"><i class="fa-solid fa-book-open"></i><span class="dv-tecka hidden" id="denikTecka"></span></button>
+        <button class="btn btn-icon denik-vstup priste-vstup" id="pristeBtn" aria-label="Zapsat, čemu se věnovat příště" title="Příště"><svg class="priste-ikona" viewBox="0 0 30 30" aria-hidden="true"><path d="M4.5 4.2 C11 3.6 19 3.9 25.6 4.4 C26 11 25.8 18.5 25.4 25.3 C19 25.8 14 25.7 10.2 25.6 C7.6 23.2 5.6 21 4 18.6 C4.2 13.5 4.1 8.5 4.5 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 18.6 C6.6 18.2 8.9 18.4 10.4 18.7 C10.6 21 10.5 23.4 10.2 25.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 13.5 H20.5 M17 9.8 L20.8 13.5 L17 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="btn btn-icon" id="toggleTrainingSelectModeBtn" aria-label="Vybrat více"><i class="fa-regular fa-square-check"></i></button>
-        <button class="btn btn-accent" id="newTrainingBtn"><i class="fa-solid fa-plus"></i> Nový trénink</button>
+        <button class="btn btn-accent" id="newTrainingBtn"><i class="fa-solid fa-plus"></i> Nový trénink<span class="priste-pocet hidden" id="pristePocet"></span></button>
       </div>
       <div id="trainingBulkActionBar" class="hidden">
         <span id="trainingBulkCount">0 vybráno</span>
@@ -2651,6 +2716,8 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       <!-- filtr zaměření uvnitř ⭐ Oblíbených -->
       <div class="chip-row hidden" id="favFocusFilterRow" style="margin-bottom:12px;"></div>
 
+      <!-- Lepík Příště (kolo 56): čemu se věnovat příště, jen v Mých trénincích -->
+      <div class="denik-lepik priste-lepik hidden" id="pristeLepik"></div>
       <div id="recentTrainingsWrap" class="hidden">
         <p class="section-label">Naposledy upravené</p>
         <div class="recent-strip" id="recentTrainingsStrip"></div>
@@ -2661,6 +2728,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       <div id="trainingsList"></div>
       <button type="button" class="manage-link hidden" id="toggleArchiveViewBtn" style="margin-top:14px;"></button>
       <button type="button" class="manage-link hidden" id="openFocusManageBtn" style="margin-top:4px;"><i class="fa-solid fa-sliders"></i> Spravovat zaměření</button>
+      <button type="button" class="priste-fab hidden" id="pristeFab" aria-label="Zapsat, čemu se věnovat příště"><svg class="priste-ikona" viewBox="0 0 30 30" aria-hidden="true"><path d="M4.5 4.2 C11 3.6 19 3.9 25.6 4.4 C26 11 25.8 18.5 25.4 25.3 C19 25.8 14 25.7 10.2 25.6 C7.6 23.2 5.6 21 4 18.6 C4.2 13.5 4.1 8.5 4.5 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 18.6 C6.6 18.2 8.9 18.4 10.4 18.7 C10.6 21 10.5 23.4 10.2 25.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 13.5 H20.5 M17 9.8 L20.8 13.5 L17 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </section>
 
     <!-- ---------- TRAINING EDITOR VIEW ---------- -->
@@ -2718,6 +2786,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       </div>
       <button type="button" class="denik-radek hidden" id="denikRadek"><i class="fa-solid fa-book-open"></i><span class="dr-text"></span><i class="fa-solid fa-chevron-right"></i></button>
       <div class="denik-lepik hidden" id="denikLepik"></div>
+      <div class="denik-lepik priste-lepik hidden" id="pristeLepikEditor"></div>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
         <button type="button" class="btn btn-primary" id="openOverviewBtn" style="flex:1;" title="Otevře Přehled tréninku — celý plán na jedné obrazovce; z něj se dá spustit prezentace"><i class="fa-solid fa-play"></i> Začít trénovat</button>
       </div>
@@ -3994,6 +4063,9 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
 <div id="appVersionLabel" style="position:fixed;bottom:14px;left:14px;z-index:500;font-size:10.5px;color:var(--ink-faint);font-family:monospace;background:var(--card);padding:3px 7px;border-radius:5px;pointer-events:none;"></div>
 <button type="button" id="debugLogBtn" aria-label="Diagnostický záznam" class="hidden" style="position:fixed;bottom:14px;right:14px;z-index:500;width:38px;height:38px;border-radius:50%;background:rgba(27,36,48,.55);color:#fff;border:none;font-size:16px;">🐞</button>
 <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Nahoru"><i class="fa-solid fa-arrow-up"></i></button>
+<!-- Lepík Příště (kolo 56): lísteček na psaní (vyjede z plovoucího tlačítka / z tlačítka v liště) a vějíř zaměření -->
+<div id="pristeListek" class="priste-listek-wrap hidden"><div class="pl-scrim" id="pristeListekScrim"></div><div class="denik-lepik pl-karta" id="pristeListekKarta"><div class="lp-papir"><div class="pr-hlava"><svg class="priste-ikona" viewBox="0 0 30 30" aria-hidden="true"><path d="M4.5 4.2 C11 3.6 19 3.9 25.6 4.4 C26 11 25.8 18.5 25.4 25.3 C19 25.8 14 25.7 10.2 25.6 C7.6 23.2 5.6 21 4 18.6 C4.2 13.5 4.1 8.5 4.5 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 18.6 C6.6 18.2 8.9 18.4 10.4 18.7 C10.6 21 10.5 23.4 10.2 25.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 13.5 H20.5 M17 9.8 L20.8 13.5 L17 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Příště</span></div><textarea class="lp-pole" id="pristeListekPole" rows="2" maxlength="180" placeholder="Čemu se věnovat příště…" aria-label="Čemu se věnovat příště"></textarea><span class="lp-zbyva" hidden></span><button type="button" class="pl-ulozit" id="pristeListekUlozit" aria-label="Uložit"><i class="fa-solid fa-check"></i></button></div><span class="lp-roh"></span></div></div>
+<div id="pristeVejir" class="priste-vejir hidden"><div class="pv-scrim" id="pristeVejirScrim"></div><svg class="pv-kruh" id="pristeVejirKruh" aria-hidden="true"><circle></circle></svg><div id="pristeVejirKapsle" role="group" aria-label="Zaměření"></div></div>
 <!-- Úklid 21. 9. 2026: pevný pás nahoře, tlačítka zleva doprava, jednotné barvy (jen Vypnout červené).
      pre-wrap je jen na samotném záznamu — na celém panelu by mezery a konce řádků v tomhle HTML
      udělaly nad pásem prázdné místo. -->
@@ -4244,6 +4316,7 @@ async function nactiOsobniZnovu() {
     state.denik.znamo = true;
     if (denikTed) denikNacti(); else { dlZavri(); denikPoZmene(); }
   }
+  pristeNacti();   // kolo 56: položky lepíku Příště z jiného zařízení
   if (zmenaCviceni) {
     renderLibrary();
     if (currentView === "editor") renderPickerList();
@@ -4325,7 +4398,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-11-30 00:38";
+const APP_VERSION = "2026-11-30 00:59";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -6264,6 +6337,8 @@ onAuthStateChanged(auth, async (user) => {
     osobniNactenoV = 0;
     dlZavri();
     state.denik = { zapnuty: null, znamo: false, zaznamy: {}, ceka: {}, vzhled: denikVzhledZ(null), sezony: {} };
+    state.priste = { polozky: {}, nacteno: false };
+    pristeListekZavri(); pristeVejirZavri(); pristeRender();
     denikSesitUprava = null;
     denikKotva = null;
     denikNactenoV = 0;
@@ -6712,6 +6787,8 @@ async function loadUserData() {
 
   // --- deníček: vlastní záznamy o odtrénování, jen když ho trenér vede (kolo 6) ---
   if (state.denik.zapnuty === true) await denikNacti();
+  // --- lepík Příště (kolo 56): nezávisle na Deníčku ---
+  pristeNacti();
 
   // --- oblíbená cvičení: jednorázový převod starých společných hvězdiček (9. 10. 2026) ---
   // Hvězdičky ve cvičeních (pole favorite) byly do té doby jen adminovy (Mek, 9. 10.), proto
@@ -11503,6 +11580,7 @@ document.getElementById("newTrainingBtn").addEventListener("click", () => {
   const zVybraneho = (openFocusKey && openFocusKey !== FOCUS_FAV && openFocusKey !== FOCUS_NONE
     && state.trainingFocus.some(f => f.key === openFocusKey)) ? [openFocusKey] : [];
   state.trainings[id] = { id, name: "Nový trénink", dateCreated: Date.now(), dateModified: Date.now(), items: [], focus: zVybraneho, ownerUid: uidCurrent, ownerLabel: label };
+  pristeNovyTrenink = id;   // kolo 56: v editoru tohohle tréninku je lepík Příště
   scheduleSave();
   openEditor(id);
 });
@@ -12258,6 +12336,8 @@ function renderTrainingsList() {
 
   const q = (document.getElementById("trainingsSearch").value || "").trim();
   const hleda = !!q || trainingsTagFilter.size > 0 || trainingsOwnerFilter.size > 0;
+  // Lepík Příště (kolo 56): jen v Mých trénincích, ne v archivu; při hledání ustoupí jako dlaždice.
+  pristeVTrenincichNastav(jeMoje && !showingArchivedTrainings, !hleda);
 
   const archiveBtn = document.getElementById("toggleArchiveViewBtn");
   const archivedCount = mineAll.filter(t => t.archived).length;
@@ -15530,10 +15610,14 @@ function dlPoznamka() {
   dlUkaz(dlHlava("Jak to šlo?", denikDenText(z.den) + " · " + (z.nazev || dlNazev(z.trainingId)), true)
     + dlHodnHtml(z.hodnoceni)
     + denikRtePole("", "Třeba: příjem šel líp, příště víc času na hru", "dlPozn")
-    + `<div class="dl-lepik"><textarea id="dlVzkaz" rows="2" maxlength="${DENIK_VZKAZ_MAX}" placeholder="Vzkaz pro příště…" aria-label="Vzkaz pro příště"></textarea><span class="lp-zbyva" hidden></span></div>`
+    + `<div class="dl-lepik s-ikonou"><i class="fa-solid fa-gears dl-ikona" aria-hidden="true"></i><textarea id="dlVzkaz" rows="2" maxlength="${DENIK_VZKAZ_MAX}" placeholder="Co u tohohle tréninku doladit…" aria-label="Co u tohohle tréninku doladit"></textarea><span class="lp-zbyva" hidden></span></div>`
+    // Kolo 56: obecný lepík Příště (čemu se věnovat příště) — oddělený čarou, ať je vidět, že je to jiná věc než Doladit.
+    + `<div class="dl-priste"><div class="dl-lepik s-ikonou">${PRISTE_IKONA.replace('class="priste-ikona"', 'class="priste-ikona dl-ikona"')}<textarea id="dlPriste" rows="1" maxlength="${PRISTE_MAX}" placeholder="Čemu se věnovat příště…" aria-label="Čemu se věnovat příště"></textarea><span class="lp-zbyva" hidden></span></div></div>`
     + '<div class="dl-akce"><button type="button" class="dl-hl" data-dl="ulozit">Uložit</button><button type="button" data-dl="bez">Teď ne</button></div>');
   const vz = document.getElementById("dlVzkaz");
   if (vz) vz.addEventListener("input", () => denikVzkazZbyva(vz, vz.nextElementSibling));
+  const pr = document.getElementById("dlPriste");
+  if (pr) pr.addEventListener("input", () => denikVzkazZbyva(pr, pr.nextElementSibling));
   const ta = document.getElementById("dlPozn");
   if (ta) ta.focus();
 }
@@ -15584,8 +15668,10 @@ document.getElementById("denikLista").addEventListener("click", async (e) => {
     if (text === null) return;
     const vzPole = document.getElementById("dlVzkaz"), vzkaz = vzPole ? denikVzkazZ(vzPole.value) : "";
     if (z && (!denikPoznStejna(text, z.pozn) || vzkaz !== denikVzkazZ(z.vzkaz))) denikUloz(denikSVzkazem(Object.assign({}, z, { pozn: text }), vzkaz));
+    const prPole = document.getElementById("dlPriste"), priste = prPole ? pristeTextZ(prPole.value) : "";
+    if (priste) pristePridej(priste, []);   // kolo 56: na lepík Příště (zaměření se dá vybrat pak na lepíku)
     dlZavri();
-    if (text || vzkaz) toast("Uloženo.", 2500);
+    if (text || vzkaz || priste) toast("Uloženo.", 2500);
   }
 });
 /** Volá se po skutečném odchodu z Přehledu tréninku. */
@@ -15597,8 +15683,431 @@ function denikPoOdchoduZPrehledu(trainingId) {
   dlOtazka(trainingId);
 }
 
+/* ====================================================================
+   LEPÍK PŘÍŠTĚ (kolo 56, Mek 29.–30. 11. 2026) — čemu se věnovat příště
+   ====================================================================
+   Obecný seznam „co trénovat příště“, bez vazby na konkrétní trénink (na rozdíl od lepíku
+   Doladit v editoru, který patří jednomu tréninku). Bydlí nahoře v Mých trénincích (nejvýš 3
+   položky, pak „a další N“), počet je na lístečku u „Nový trénink“ a v editoru tréninku
+   založeného právě teď. Ukládá se do users/{uid}/priste/{id} — vidí ho jen majitel.
+   Ovládání (Mek):
+   - psaní: na telefonu oranžové plovoucí tlačítko, na počítači tlačítko v liště vedle Deníčku →
+     vyjede lísteček, Enter uloží, lísteček odletí na lepík a z tlačítka vyroste vějíř zaměření;
+     taky pole v kartě „Jak to šlo?“ po tréninku (tam bez vějíře);
+   - kroužek vlevo = barva zaměření (víc = dílky jako koláč): ťuk otevře vějíř, podržení
+     (tužka položku přeškrtá) ji odškrtne — guma, odlepí se, hláška nabídne Zpět;
+   - vějíř: ťuk kapsli zapne/vypne, po chvilce se zavře sám (ubývající kroužek), ťuk mimo hned;
+   - text: zkrácený (40 znaků) se ťuknutím rozbalí, celý se ťuknutím otevře k úpravě. */
+const PRISTE_MAX = 180, PRISTE_ZKRATIT = 40, PRISTE_UKAZAT = 3, PRISTE_PODRZENI_MS = 600;
+const PRISTE_VEJIR_PO_VYBERU_MS = 1500, PRISTE_VEJIR_NA_ZACATKU_MS = 5000;
+const PRISTE_IKONA = '<svg class="priste-ikona" viewBox="0 0 30 30" aria-hidden="true"><path d="M4.5 4.2 C11 3.6 19 3.9 25.6 4.4 C26 11 25.8 18.5 25.4 25.3 C19 25.8 14 25.7 10.2 25.6 C7.6 23.2 5.6 21 4 18.6 C4.2 13.5 4.1 8.5 4.5 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 18.6 C6.6 18.2 8.9 18.4 10.4 18.7 C10.6 21 10.5 23.4 10.2 25.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 13.5 H20.5 M17 9.8 L20.8 13.5 L17 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+state.priste = { polozky: {}, nacteno: false };
+let pristeRozbalene = new Set();   // zkrácené položky rozbalené ťuknutím
+let pristeVse = false;             // „a další N“ rozbalené
+let pristePise = null;             // { id, kde } — položka, která se právě upravuje
+let pristeNovyTrenink = null;      // trénink založený teď přes Nový trénink: v jeho editoru je lepík vidět
+let pristeVTreninkach = false;     // renderTrainings: lepík patří na obrazovku (Moje tréninky, nehledá se)
+
+/** Text položky: prostý, na jednom řádku, nejvýš 180 znaků; jinak "". */
+function pristeTextZ(v) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, PRISTE_MAX) : ""; }
+function pristePolozkaZ(d) {
+  const text = pristeTextZ(d && d.text);
+  if (!text || !d.id) return null;
+  return { id: String(d.id), text, zamereni: Array.isArray(d.zamereni) ? d.zamereni.filter(k => typeof k === "string") : [],
+    vytvoreno: typeof d.vytvoreno === "number" ? d.vytvoreno : 0, upraveno: typeof d.upraveno === "number" ? d.upraveno : 0 };
+}
+/** Zaměření položky v pořadí ze Spravovat zaměření; smazaná zaměření se neukazují. */
+function pristeZamereni(p) {
+  const m = new Set(p.zamereni || []);
+  return state.trainingFocus.filter(f => m.has(f.key));
+}
+/** Nejnovější nahoře; uvnitř otevřeného zaměření jsou jeho položky první (Mek, 6B). */
+function pristeSeznam() {
+  const vse = Object.values(state.priste.polozky).sort((a, b) => (b.vytvoreno - a.vytvoreno) || (a.id < b.id ? -1 : 1));
+  if (!openFocusKey || openFocusKey === FOCUS_FAV || openFocusKey === FOCUS_NONE) return vse;
+  const sem = vse.filter(p => (p.zamereni || []).includes(openFocusKey));
+  return sem.concat(vse.filter(p => !(p.zamereni || []).includes(openFocusKey)));
+}
+function pristeKratce(t) { return t.length > PRISTE_ZKRATIT ? t.slice(0, PRISTE_ZKRATIT).trimEnd() + "…" : t; }
+/** Bílé nebo tmavé písmo na barvě zaměření (světlé barvy jako Příjem by s bílou nešly přečíst). */
+function pristeKontrast(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return "#fff";
+  const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? "#1B2430" : "#fff";
+}
+
+async function pristeNacti() {
+  const u = uidCurrent;
+  if (!u) return false;
+  try {
+    const snap = await getDocs(collection(db, "users", u, "priste"));
+    if (u !== uidCurrent) return false;
+    const p = {};
+    snap.forEach(d => { const x = pristePolozkaZ(Object.assign({}, d.data(), { id: d.id })); if (x) p[x.id] = x; });
+    state.priste.polozky = p;
+    state.priste.nacteno = true;
+    pristeRender();
+    return true;
+  } catch (e) {
+    console.warn("Lepík Příště se nepodařilo načíst:", e);
+    logDebug("[příště] načtení selhalo: " + (e && (e.code || e.message)));
+    return false;
+  }
+}
+function pristeUloz(p) {
+  if (!uidCurrent) return;
+  state.priste.polozky[p.id] = p;
+  setDoc(doc(db, "users", uidCurrent, "priste", p.id), { text: p.text, zamereni: p.zamereni || [], vytvoreno: p.vytvoreno, upraveno: p.upraveno })
+    .catch(e => {
+      console.warn("Položku lepíku se nepodařilo uložit:", e);
+      logDebug("[příště] uložení selhalo: " + (e && (e.code || e.message)));
+      toast("Lepík se nepodařilo uložit. Zkus to znovu, až bude signál.", 4500, "warn");
+    });
+  pristeRender();
+}
+/** Nová položka; uvnitř otevřeného zaměření ho rovnou dostane (jako Nový trénink). */
+function pristePridej(text, zamereni) {
+  const ted = Date.now();
+  const p = { id: uid(), text: pristeTextZ(text), zamereni: zamereni || [], vytvoreno: ted, upraveno: ted };
+  if (!p.text) return null;
+  pristeUloz(p);
+  return p;
+}
+function pristeOdskrtni(id) {
+  const p = state.priste.polozky[id];
+  if (!p || !uidCurrent) return;
+  delete state.priste.polozky[id];
+  pristeRozbalene.delete(id);
+  deleteDoc(doc(db, "users", uidCurrent, "priste", id)).catch(e => {
+    console.warn("Položku lepíku se nepodařilo smazat:", e);
+    logDebug("[příště] smazání selhalo: " + (e && (e.code || e.message)));
+  });
+  pristeRender();
+  toast(`Odškrtnuto: ${pristeKratce(p.text)}`, 5000, "ok", { text: "Zpět", fn: () => pristeUloz(Object.assign({}, p)) });
+}
+
+/* ---- vykreslení ---- */
+function pristeKrouzekSvg(p) {
+  const cols = pristeZamereni(p).map(f => f.color);
+  if (!cols.length) return '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="rgba(31,58,122,.55)" stroke-width="1.6"/></svg>';
+  if (cols.length === 1) return `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="${esc(cols[0])}" stroke="rgba(0,0,0,.18)" stroke-width=".8"/></svg>`;
+  const n = cols.length;
+  const dily = cols.map((c, i) => {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+    const b = (a) => `${(8 + 7 * Math.cos(a)).toFixed(2)} ${(8 + 7 * Math.sin(a)).toFixed(2)}`;
+    return `<path d="M8 8 L${b(a0)} A7 7 0 0 1 ${b(a1)} Z" fill="${esc(c)}"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 16 16" aria-hidden="true">${dily}<circle cx="8" cy="8" r="7" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/></svg>`;
+}
+function pristeRadekHtml(p, kde) {
+  const pise = pristePise && pristePise.id === p.id && pristePise.kde === kde;
+  const zkraceny = !pise && p.text.length > PRISTE_ZKRATIT && !pristeRozbalene.has(p.id);
+  const zam = pristeZamereni(p).map(f => f.label).join(", ");
+  return `<div class="pr-radek" data-id="${esc(p.id)}">`
+    + `<button type="button" class="pr-kr" data-pr="kr" aria-label="${esc((zam ? "Zaměření: " + zam + ". Změnit" : "Vybrat zaměření") + ". Podržením odškrtneš.")}">${pristeKrouzekSvg(p)}</button>`
+    + (pise
+      ? `<textarea class="lp-pole" rows="1" maxlength="${PRISTE_MAX}" aria-label="Upravit položku lepíku Příště">${esc(p.text)}</textarea>`
+      : `<div class="pr-text${zkraceny ? " zkraceny" : ""}" data-pr="text" role="button" tabindex="0" aria-label="${zkraceny ? "Rozbalit" : "Upravit"}: ${esc(p.text)}"><span class="pr-t">${esc(zkraceny ? pristeKratce(p.text) : p.text)}</span></div>`)
+    + "</div>";
+}
+function pristeLepikHtml(sez, kde) {
+  const n = sez.length, vidim = pristeVse ? sez : sez.slice(0, PRISTE_UKAZAT);
+  return '<div class="lp-papir">'
+    + `<div class="pr-hlava">${PRISTE_IKONA}<span>Příště</span>${n > 1 ? `<span class="pr-n">${n}</span>` : ""}</div>`
+    + vidim.map(p => pristeRadekHtml(p, kde)).join("")
+    + (n > PRISTE_UKAZAT ? `<button type="button" class="pr-dalsi" data-pr="vse" aria-expanded="${pristeVse}">${pristeVse ? "méně" : "a další " + (n - PRISTE_UKAZAT)} <i class="fa-solid fa-chevron-${pristeVse ? "up" : "down"}"></i></button>` : "")
+    + '</div><span class="lp-roh"></span>';
+}
+function pristeVyplnLepik(el, ukaz, sez, kde) {
+  if (!ukaz || !sez.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  // Rozepsaná úprava se nepřekresluje (např. když mezitím doběhne načtení z jiného zařízení).
+  if (pristePise && pristePise.kde === kde && el.querySelector("textarea")) return;
+  el.classList.remove("hidden");
+  el.dataset.pismo = state.denik.vzhled.pismo;
+  denikNactiPismo(state.denik.vzhled.pismo);
+  el.innerHTML = pristeLepikHtml(sez, kde);
+}
+function pristeRender() {
+  const sez = pristeSeznam(), n = sez.length;
+  const poc = document.getElementById("pristePocet");
+  poc.textContent = n ? String(n) : "";
+  poc.classList.toggle("hidden", !n);
+  document.getElementById("newTrainingBtn").setAttribute("aria-label", n ? `Nový trénink (na lepíku Příště: ${n})` : "Nový trénink");
+  pristeVyplnLepik(document.getElementById("pristeLepik"), pristeVTreninkach, sez, "treninky");
+  const vEditoru = currentView === "editor" && !!currentTrainingId && currentTrainingId === pristeNovyTrenink
+    && !!state.trainings[currentTrainingId] && !editorReadOnly;
+  pristeVyplnLepik(document.getElementById("pristeLepikEditor"), vEditoru, sez, "editor");
+}
+/** Volá renderTrainings: kde lepík a tlačítka na psaní patří. */
+function pristeVTrenincichNastav(mojeBezArchivu, nehleda) {
+  pristeVTreninkach = mojeBezArchivu && nehleda;
+  document.getElementById("pristeFab").classList.toggle("hidden", !mojeBezArchivu);
+  document.getElementById("pristeBtn").classList.toggle("hidden", !mojeBezArchivu);
+  document.getElementById("trainingsView").classList.toggle("s-fab", mojeBezArchivu);
+  pristeRender();
+}
+
+/* ---- úprava textu ---- */
+function pristeUpravit(el, id, kde) {
+  if (!state.priste.polozky[id]) return;
+  pristePise = { id, kde };
+  el.innerHTML = pristeLepikHtml(pristeSeznam(), kde);
+  const pole = el.querySelector(`.pr-radek[data-id="${CSS.escape(id)}"] textarea`);
+  if (!pole) { pristePise = null; return; }
+  const vyska = () => { pole.style.height = "auto"; pole.style.height = pole.scrollHeight + "px"; };
+  vyska();
+  pole.focus({ preventScroll: true });
+  pole.setSelectionRange(pole.value.length, pole.value.length);
+  let hotovo = false;
+  const konec = (ulozit) => {
+    if (hotovo) return;
+    hotovo = true;
+    pristePise = null;
+    const p = state.priste.polozky[id], text = pristeTextZ(pole.value);
+    // Smazáním celého textu se položka neodškrtne — na to je podržení kroužku.
+    if (ulozit && p && text && text !== p.text) pristeUloz(Object.assign({}, p, { text, upraveno: Date.now() }));
+    else pristeRender();
+  };
+  pole.addEventListener("input", vyska);
+  pole.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); konec(true); }
+    else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); konec(false); }
+  });
+  pole.addEventListener("blur", () => konec(true));
+}
+
+/* ---- kroužek: ťuk = vějíř, podržení = odškrtnout ---- */
+let pristeDrzeni = null;   // { tl, radek, x, y, casovac, hotovo }
+let pristeKlikIgnoruj = false;   // ťuk, který následuje po podržení / posunu prstu, vějíř neotevře
+function pristeDrzeniZrus() {
+  if (!pristeDrzeni) return;
+  clearTimeout(pristeDrzeni.casovac);
+  if (!pristeDrzeni.hotovo) pristeDrzeni.radek.classList.remove("skrtam");
+  pristeDrzeni = null;
+}
+function pristeLepikNapoj(el, kde) {
+  el.addEventListener("pointerdown", (e) => {
+    const tl = e.target.closest(".pr-kr");
+    if (!tl || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const radek = tl.closest(".pr-radek");
+    pristeKlikIgnoruj = false;   // nové gesto
+    pristeDrzeniZrus();
+    radek.classList.add("skrtam");
+    pristeDrzeni = { tl, radek, x: e.clientX, y: e.clientY, hotovo: false };
+    pristeDrzeni.casovac = setTimeout(() => {
+      const d = pristeDrzeni;
+      if (!d) return;
+      d.hotovo = true;
+      d.radek.classList.remove("skrtam");
+      d.radek.classList.add("skrtnuto");
+      denikZvuk("guma");
+      const id = d.radek.dataset.id;
+      setTimeout(() => { d.radek.classList.add("odlepuje"); }, 120);
+      setTimeout(() => pristeOdskrtni(id), 560);
+    }, PRISTE_PODRZENI_MS);
+  });
+  el.addEventListener("pointermove", (e) => {
+    // Prst se rozjel (posouvání stránky) — to není ťuk ani podržení.
+    if (pristeDrzeni && !pristeDrzeni.hotovo && Math.hypot(e.clientX - pristeDrzeni.x, e.clientY - pristeDrzeni.y) > 10) {
+      pristeDrzeniZrus();
+      pristeKlikIgnoruj = true;
+    }
+  });
+  const pust = () => { if (pristeDrzeni && pristeDrzeni.hotovo) { pristeKlikIgnoruj = true; pristeDrzeni = null; return; } pristeDrzeniZrus(); };
+  el.addEventListener("pointerup", pust);
+  el.addEventListener("pointercancel", pust);
+  el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pust(); });
+  el.addEventListener("contextmenu", (e) => { if (e.target.closest(".pr-kr")) e.preventDefault(); });
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pr]");
+    if (!b) return;
+    const a = b.dataset.pr, radek = b.closest(".pr-radek"), id = radek && radek.dataset.id;
+    if (a === "kr") {
+      if (pristeKlikIgnoruj) { pristeKlikIgnoruj = false; return; }
+      if (id && state.priste.polozky[id]) pristeVejirOtevri(b, id);
+      return;
+    }
+    if (a === "text") {
+      if (b.classList.contains("zkraceny")) { pristeRozbalene.add(id); pristeRender(); return; }
+      pristeUpravit(el, id, kde);
+      return;
+    }
+    if (a === "vse") { pristeVse = !pristeVse; pristeRender(); }
+  });
+  el.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (t.matches && t.matches(".pr-text") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); }
+    // Klávesnice: Delete na kroužku = odškrtnout (podržení myší jde taky).
+    if (t.matches && t.matches(".pr-kr") && e.key === "Delete") { e.preventDefault(); denikZvuk("guma"); pristeOdskrtni(t.closest(".pr-radek").dataset.id); }
+  });
+}
+pristeLepikNapoj(document.getElementById("pristeLepik"), "treninky");
+pristeLepikNapoj(document.getElementById("pristeLepikEditor"), "editor");
+
+/* ---- vějíř zaměření ---- */
+let pristeVejirStav = null;   // { id, casovac }
+function pristeVejirOtevri(origin, id) {
+  const p = state.priste.polozky[id];
+  if (!p || !state.trainingFocus.length || !origin || !origin.isConnected) return;
+  pristeVejirZavri();
+  const wrap = document.getElementById("pristeVejir"), box = document.getElementById("pristeVejirKapsle");
+  const r = origin.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const nahoru = cy > H / 2, doleva = cx > W / 2;
+  const vybrane = new Set(p.zamereni || []);
+  box.innerHTML = state.trainingFocus.map((f, i) => `<button type="button" class="pv-kap${vybrane.has(f.key) ? " on" : ""}" data-key="${esc(f.key)}" aria-pressed="${vybrane.has(f.key)}" style="--c:${esc(f.color)};--pv-text:${pristeKontrast(f.color)};--i:${i}"><i></i>${esc(f.label)}</button>`).join("");
+  wrap.classList.remove("hidden");
+  const kap = [...box.children], VYS = 34, KROK = 42;
+  const odstup = Math.max(r.width, r.height) / 2 + 12;
+  const volno = (nahoru ? cy : H - cy) - odstup - 12;
+  const naSloupec = Math.max(1, Math.floor(volno / KROK));
+  const sirka = Math.max(...kap.map(k => k.offsetWidth)) + 10;
+  kap.forEach((k, i) => {
+    const sl = Math.floor(i / naSloupec), j = i % naSloupec;
+    const oblouk = Math.round(j * j * 2.4);   // čím dál od tlačítka, tím víc se oblouk stáčí do strany
+    let y = nahoru ? cy - odstup - j * KROK - VYS : cy + odstup + j * KROK;
+    let x = doleva ? r.right - k.offsetWidth - oblouk - sl * sirka : r.left + oblouk + sl * sirka;
+    x = Math.max(8, Math.min(W - 8 - k.offsetWidth, x));
+    y = Math.max(8, Math.min(H - 8 - VYS, y));
+    k.style.left = Math.round(x) + "px";
+    k.style.top = Math.round(y) + "px";
+    k.style.setProperty("--ox", Math.round(cx - x - k.offsetWidth / 2) + "px");
+    k.style.setProperty("--oy", Math.round(cy - y - VYS / 2) + "px");
+  });
+  // ubývající kroužek kolem tlačítka, ze kterého vějíř vyrostl
+  const svg = document.getElementById("pristeVejirKruh"), kr = Math.max(r.width, r.height) / 2 + 6;
+  svg.setAttribute("width", String(kr * 2 + 6));
+  svg.setAttribute("height", String(kr * 2 + 6));
+  svg.style.left = (cx - kr - 3) + "px";
+  svg.style.top = (cy - kr - 3) + "px";
+  const c = svg.querySelector("circle");
+  c.setAttribute("cx", String(kr + 3)); c.setAttribute("cy", String(kr + 3)); c.setAttribute("r", String(kr));
+  const obvod = 2 * Math.PI * kr;
+  c.style.strokeDasharray = String(obvod);
+  svg.style.setProperty("--pv-obvod", obvod + "px");
+  c.setAttribute("transform", `rotate(-90 ${kr + 3} ${kr + 3})`);
+  pristeVejirStav = { id, casovac: null };
+  pristeVejirOdpocet(PRISTE_VEJIR_NA_ZACATKU_MS);
+  const prvni = kap[0];
+  if (prvni && document.activeElement && document.activeElement.closest && document.activeElement.closest(".pr-kr, #pristeBtn")) prvni.focus({ preventScroll: true });
+}
+function pristeVejirOdpocet(ms) {
+  if (!pristeVejirStav) return;
+  clearTimeout(pristeVejirStav.casovac);
+  const svg = document.getElementById("pristeVejirKruh");
+  svg.classList.remove("bezi");
+  void svg.getBoundingClientRect();
+  svg.style.setProperty("--pv-cas", ms + "ms");
+  svg.classList.add("bezi");
+  pristeVejirStav.casovac = setTimeout(pristeVejirZavri, ms);
+}
+function pristeVejirZavri() {
+  const wrap = document.getElementById("pristeVejir");
+  if (pristeVejirStav) clearTimeout(pristeVejirStav.casovac);
+  pristeVejirStav = null;
+  if (wrap.classList.contains("hidden")) return;
+  wrap.classList.add("hidden");
+  document.getElementById("pristeVejirKapsle").innerHTML = "";
+  document.getElementById("pristeVejirKruh").classList.remove("bezi");
+}
+document.getElementById("pristeVejirScrim").addEventListener("click", pristeVejirZavri);
+document.getElementById("pristeVejirKapsle").addEventListener("click", (e) => {
+  const k = e.target.closest(".pv-kap");
+  if (!k || !pristeVejirStav) return;
+  const p = state.priste.polozky[pristeVejirStav.id];
+  if (!p) { pristeVejirZavri(); return; }
+  const m = new Set(p.zamereni || []);
+  if (m.has(k.dataset.key)) m.delete(k.dataset.key); else m.add(k.dataset.key);
+  const zamereni = state.trainingFocus.map(f => f.key).filter(key => m.has(key));
+  k.classList.toggle("on", m.has(k.dataset.key));
+  k.setAttribute("aria-pressed", String(m.has(k.dataset.key)));
+  pristeUloz(Object.assign({}, p, { zamereni, upraveno: Date.now() }));
+  pristeVejirOdpocet(PRISTE_VEJIR_PO_VYBERU_MS);
+});
+
+/* ---- lísteček na psaní ---- */
+let pristeListekStav = null;   // { origin }
+function pristeListekOtevri(origin) {
+  if (!uidCurrent) return;
+  pristeVejirZavri();
+  const wrap = document.getElementById("pristeListek"), karta = document.getElementById("pristeListekKarta"), pole = document.getElementById("pristeListekPole");
+  karta.dataset.pismo = state.denik.vzhled.pismo;
+  denikNactiPismo(state.denik.vzhled.pismo);
+  pole.value = "";
+  denikVzkazZbyva(pole, karta.querySelector(".lp-zbyva"));
+  pristeListekStav = { origin };
+  wrap.classList.remove("hidden");
+  pristeListekPoloha();
+  pole.focus({ preventScroll: true });
+}
+function pristeListekPoloha() {
+  if (!pristeListekStav) return;
+  const karta = document.getElementById("pristeListekKarta"), r = pristeListekStav.origin.getBoundingClientRect();
+  const W = window.innerWidth, vv = window.visualViewport;
+  const spodek = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  const left = Math.max(16, Math.min(W - 16 - karta.offsetWidth, r.right - karta.offsetWidth));
+  karta.style.left = left + "px";
+  if (r.top > window.innerHeight / 2) {
+    // plovoucí tlačítko dole: lísteček nad ním — a nad klávesnicí, když ho zakryje
+    karta.style.top = Math.max(8, Math.min(r.top, spodek - 8) - karta.offsetHeight - 14) + "px";
+  } else {
+    karta.style.top = (r.bottom + 10) + "px";
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", pristeListekPoloha);
+  window.visualViewport.addEventListener("scroll", pristeListekPoloha);
+}
+function pristeListekZavri() {
+  pristeListekStav = null;
+  document.getElementById("pristeListek").classList.add("hidden");
+}
+/** Uloží napsané (prázdné = jen zavře), lísteček odletí na lepík a z tlačítka vyroste vějíř. */
+function pristeListekUlozit() {
+  if (!pristeListekStav) return;
+  const origin = pristeListekStav.origin, pole = document.getElementById("pristeListekPole"), karta = document.getElementById("pristeListekKarta");
+  const text = pristeTextZ(pole.value);
+  if (!text) { pristeListekZavri(); return; }
+  const zVybraneho = (openFocusKey && openFocusKey !== FOCUS_FAV && openFocusKey !== FOCUS_NONE
+    && state.trainingFocus.some(f => f.key === openFocusKey)) ? [openFocusKey] : [];
+  // let na lepík (kopie lístečku); bez animace, když si to telefon nepřeje
+  const kr = karta.getBoundingClientRect();
+  const letici = karta.cloneNode(true);
+  letici.removeAttribute("id");
+  letici.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  letici.classList.add("pl-letici");
+  letici.style.left = kr.left + "px"; letici.style.top = kr.top + "px"; letici.style.width = kr.width + "px";
+  pole.blur();
+  pristeListekZavri();
+  const p = pristePridej(text, zVybraneho);
+  const lepik = document.getElementById("pristeLepik");
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.body.appendChild(letici);
+    const cil = lepik && !lepik.classList.contains("hidden") ? lepik.getBoundingClientRect() : null;
+    requestAnimationFrame(() => {
+      const dx = cil ? cil.left - kr.left : 0, dy = cil ? cil.top - kr.top : -kr.bottom - 40;
+      letici.style.transform = `translate(${Math.round(dx)}px,${Math.round(dy)}px) scale(.35) rotate(-4deg)`;
+      letici.style.opacity = "0";
+    });
+    setTimeout(() => letici.remove(), 520);
+  }
+  if (p) setTimeout(() => pristeVejirOtevri(origin, p.id), 260);
+}
+document.getElementById("pristeListekScrim").addEventListener("click", pristeListekUlozit);
+document.getElementById("pristeListekUlozit").addEventListener("click", pristeListekUlozit);
+document.getElementById("pristeListekPole").addEventListener("input", (e) => denikVzkazZbyva(e.target, document.querySelector("#pristeListekKarta .lp-zbyva")));
+document.getElementById("pristeListekPole").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); pristeListekUlozit(); }
+  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); pristeListekZavri(); }
+});
+document.getElementById("pristeFab").addEventListener("click", (e) => pristeListekOtevri(e.currentTarget));
+document.getElementById("pristeBtn").addEventListener("click", (e) => pristeListekOtevri(e.currentTarget));
+
+
 /* ---- řádek v editoru (ťuknutí otevře filtrovaný Deníček) ---- */
 function renderDenikRadek() {
+  pristeRender();   // kolo 56: lepík Příště v editoru právě založeného tréninku
   const el = document.getElementById("denikRadek");
   const zap = state.denik.zapnuty === true && !!state.trainings[currentTrainingId];
   el.classList.toggle("hidden", !zap);
@@ -15698,7 +16207,7 @@ function renderDenikLepik() {
   denikNactiPismo(state.denik.vzhled.pismo);
   el.innerHTML = '<div class="lp-papir">'
     + `<button type="button" class="lp-hlava" data-lp="denik" aria-label="Všechna odtrénování tohoto tréninku: ${d.pocet}×, naposledy ${esc(denikDenText(d.posl.den))}"><i class="fa-solid fa-book-open"></i><span class="lp-kdy">odtrénováno ${d.pocet}× · ${esc(denikBezDne(d.posl.den))}</span>${h ? denikSmajl(h) : ""}<i class="fa-solid fa-chevron-right"></i></button>`
-    + `<div class="lp-text${d.stary ? " stary" : ""}${d.text ? "" : " prazdny"}" data-lp="psat" role="button" tabindex="0" aria-label="${d.text ? "Upravit vzkaz pro příště" : "Napsat vzkaz pro příště"}">${d.text ? esc(d.text) : "Vzkaz pro příště…"}${d.stary ? `<small>z ${esc(denikBezDne(d.stary.den))}</small>` : ""}</div>`
+    + `<div class="lp-text${d.stary ? " stary" : ""}${d.text ? "" : " prazdny"}" data-lp="psat" role="button" tabindex="0" aria-label="${d.text ? "Upravit, co doladit" : "Napsat, co doladit"}">${d.text ? esc(d.text) : "Co doladit…"}${d.stary ? `<small>z ${esc(denikBezDne(d.stary.den))}</small>` : ""}</div>`
     + `<button type="button" class="lp-sbal" data-lp="sbalit" aria-expanded="${!sb}" aria-label="${sb ? "Rozbalit lepík" : "Sbalit lepík"}"><i class="fa-solid fa-chevron-${sb ? "down" : "up"}"></i></button>`
     + '</div><span class="lp-roh"></span>';
   denikLepikSbalTlacitko(el);
@@ -15723,7 +16232,7 @@ function denikLepikPsat(el) {
   pole.maxLength = DENIK_VZKAZ_MAX;
   pole.rows = 1;
   pole.value = d.text;
-  pole.setAttribute("aria-label", "Vzkaz pro příště");
+  pole.setAttribute("aria-label", "Co doladit");
   const zb = document.createElement("span");
   zb.className = "lp-zbyva";
   zb.hidden = true;
@@ -15932,7 +16441,7 @@ function denikOkrajHtml(den, kolikrat, datumJde, hodn, vzkaz) {
     const h = denikHodnoceniZ(hodn), popis = h ? `Hodnocení: ${DENIK_HODNOCENI[h].popis}. Změnit` : "Ohodnotit, jak se trénink povedl";
     smajl = `<button type="button" class="dz-hodn" data-ds="hodnotit" aria-haspopup="true" aria-label="${popis}" title="${popis}">${denikSmajl(h)}</button>`;
   }
-  return `<div class="okraj"><b>${+m[3]}. ${+m[2]}.</b><span>${DENIK_DNY[d.getDay()]}</span>${kolikrat > 1 ? `<span class="dvakrat">${kolikrat}×</span>` : ""}${smajl}${vzkaz ? `<button type="button" class="dz-vzkaz" data-ds="vzkaz" aria-expanded="${vzkaz.otevreny}" aria-label="${vzkaz.otevreny ? "Sbalit vzkaz pro příště" : "Vzkaz pro příště"}" title="Vzkaz pro příště">${denikVzkazZnacka()}</button>` : ""}${datumJde ? `<input type="date" class="dz-datum" value="${esc(den)}" max="${denikDen()}" aria-label="Změnit datum, teď ${esc(denikDenText(den))}">` : ""}</div>`;
+  return `<div class="okraj"><b>${+m[3]}. ${+m[2]}.</b><span>${DENIK_DNY[d.getDay()]}</span>${kolikrat > 1 ? `<span class="dvakrat">${kolikrat}×</span>` : ""}${smajl}${vzkaz ? `<button type="button" class="dz-vzkaz" data-ds="vzkaz" aria-expanded="${vzkaz.otevreny}" aria-label="${vzkaz.otevreny ? "Sbalit, co doladit" : "Doladit"}" title="Doladit">${denikVzkazZnacka()}</button>` : ""}${datumJde ? `<input type="date" class="dz-datum" value="${esc(den)}" max="${denikDen()}" aria-label="Změnit datum, teď ${esc(denikDenText(den))}">` : ""}</div>`;
 }
 /** tridy = " novy-mesic" u prvního záznamu měsíce (začíná novou stránku), mesic = "RRRR-MM" listu. */
 function denikZapisHtml(z, kolikrat, tridy, mesic) {
@@ -15945,9 +16454,9 @@ function denikZapisHtml(z, kolikrat, tridy, mesic) {
   const nadpis = !denikFiltr || !t || (z.nazev && z.nazev !== t.name);
   const vz = denikVzkazZ(z.vzkaz), vzPise = denikVzkazUprava === z.id, vzOtevreny = vzPise || (!!vz && denikVzkazOtevrene.has(z.id));
   const lepik = !vzOtevreny ? "" : `<div class="ds-lepik"><div class="lp-papir">${vzPise
-    ? `<textarea class="lp-pole" id="dsVzkaz" rows="1" maxlength="${DENIK_VZKAZ_MAX}" aria-label="Vzkaz pro příště">${esc(vz)}</textarea><span class="lp-zbyva" hidden></span>`
-    : `<div class="lp-text" data-ds="vzkaz-psat" role="button" tabindex="0" aria-label="Upravit vzkaz pro příště">${esc(vz)}</div>`}</div><span class="lp-roh"></span></div>`;
-  const plus = !vz && !vzPise ? `<button type="button" class="vzkaz-plus" data-ds="vzkaz-novy" aria-label="Přidat vzkaz pro příště" title="Přidat vzkaz pro příště">${denikVzkazZnacka(true)}</button>` : "";
+    ? `<textarea class="lp-pole" id="dsVzkaz" rows="1" maxlength="${DENIK_VZKAZ_MAX}" aria-label="Co doladit">${esc(vz)}</textarea><span class="lp-zbyva" hidden></span>`
+    : `<div class="lp-text" data-ds="vzkaz-psat" role="button" tabindex="0" aria-label="Upravit, co doladit">${esc(vz)}</div>`}</div><span class="lp-roh"></span></div>`;
+  const plus = !vz && !vzPise ? `<button type="button" class="vzkaz-plus" data-ds="vzkaz-novy" aria-label="Přidat, co doladit" title="Přidat, co doladit">${denikVzkazZnacka(true)}</button>` : "";
   const telo = denikSesitUprava === z.id
     ? denikRtePole(z.pozn, "", "", "ds-rte").replace('class="rte-btn" data-rte-cmd="insertUnorderedList"', 'class="rte-btn sep" data-rte-cmd="insertUnorderedList"')
       + `<div class="upravy vpravo">${plus}<button type="button" class="kos" data-ds="smazat" aria-label="Smazat záznam" title="Smazat záznam"><i class="fa-solid fa-trash"></i></button></div>`
@@ -16820,7 +17329,7 @@ function kalZapisHtml(z, q, kolikrat) {
   const radku = 2 + (jinyRok ? 1 : 0) + (kolikrat > 1 ? 1 : 0) + (h ? 1 : 0) + (vz ? 1 : 0);
   const okraj = `<div class="okraj"><b>${d.getDate()}. ${d.getMonth() + 1}.</b><span>${DENIK_DNY[d.getDay()]}</span>${jinyRok ? `<span>${z.den.slice(0, 4)}</span>` : ""}${kolikrat > 1 ? `<span class="dvakrat">${kolikrat}×</span>` : ""}`
     + (h ? `<span class="dz-hodn" role="img" aria-label="Hodnocení: ${esc(DENIK_HODNOCENI[h].popis)}">${denikSmajl(h)}</span>` : "")
-    + (vz ? `<button type="button" class="dz-vzkaz" data-kal="lepik" aria-expanded="${!!vzOtevreny}" aria-label="Vzkaz pro příště">${denikVzkazZnacka()}</button>` : "") + "</div>";
+    + (vz ? `<button type="button" class="dz-vzkaz" data-kal="lepik" aria-expanded="${!!vzOtevreny}" aria-label="Doladit">${denikVzkazZnacka()}</button>` : "") + "</div>";
   const zam = (z.zamereni || []).map(k => focusByKey(k)).filter(Boolean);
   const slaby = (k) => kal.zam.size && !kal.zam.has(k);
   const pruh = zam.length ? "linear-gradient(to right," + zam.map((f, i) => `color-mix(in srgb,${denikBarva(f.color)} ${slaby(f.key) ? 18 : 62}%,var(--s-papir)) ${(i * 100 / zam.length).toFixed(2)}% ${((i + 1) * 100 / zam.length).toFixed(2)}%`).join(",") + ")" : denikPodtrzeni([]);
@@ -21772,6 +22281,14 @@ async function sestavZalohu(naPrubehFotek) {
     const z = await nactiDenikTrenera(u);
     if (u === uidCurrent) denik = z; else deniky[u] = z;
   }));
+  // Lepík Příště (kolo 56): vlastní položky. Obnova je zatím nevrací (jako equipmentRequired);
+  // když se nenačtou, záloha vznikne i tak (lepík je pomůcka, ne data tréninků).
+  let priste = null;
+  try {
+    const snap = await getDocsFromServer(collection(db, "users", uidCurrent, "priste"));
+    priste = {};
+    snap.forEach(d => { priste[d.id] = d.data(); });
+  } catch (e) { logDebug("[záloha] lepík Příště se nenačetl: " + (e && (e.code || e.message))); }
   const { fotky, chybi: fotkyChybi } = await stahniFotkyDoZalohy(state.library, naPrubehFotek);
   return {
     format: ZALOHA_FORMAT,
@@ -21804,6 +22321,7 @@ async function sestavZalohu(naPrubehFotek) {
     profiles,
     denik,
     deniky,
+    priste,
     fotky,
     fotkyChybi
   };
@@ -24102,6 +24620,11 @@ const HELP_DATA = [
       { q: "K čemu je v Oblíbených ten řádek barevných zaměření?", a: "Zúží ti oblíbené podle zaměření. Když zaškrtneš víc, platí všechna zároveň — Útok a Obrana tedy ukáže jen tréninky, které jsou v obou. Tlačítkem „Vše“ se filtr zruší.", kw: "filtr zamereni v oblibenych" },
       { q: "Co je ten pás „Naposledy upravené“ nahoře?", a: "Tři tréninky, na kterých jsi dělal naposled — ať hned víš, kde jsi skončil. Nic se do něj nenastavuje, plní se sám. Uvnitř otevřeného zaměření už není." }
     ]},
+    { title: "Lepík Příště", icon: "fa-solid fa-note-sticky", qa: [
+      { q: "Kam si zapíšu, čemu se věnovat příště?", a: "Na lepík Příště. Na telefonu ťukni v Trénincích na oranžové kulaté tlačítko vpravo dole (lepík se šipkou), na počítači na tlačítko se stejnou ikonou vedle Deníčku. Vyjede lísteček — napiš, třeba „krytí za blokem“, a dej Enter (nebo ✓). Lísteček odletí na lepík nahoru v Mých trénincích a z tlačítka vyroste vějíř zaměření: ťukni na jedno nebo víc, nebo jen ťukni jinam. Na lepík jde zapsat i hned po tréninku v kartě „Jak to šlo?“ (pole pod čarou). Lepík vidíš jen ty.", kw: "priste lepik zapsat poznamka co trenovat priste napad plovouci tlacitko" },
+      { q: "Jak lepík Příště ovládám?", a: "Kroužek před položkou má barvu jejího zaměření (víc zaměření = dílky jako koláč, šedý obrys = bez zaměření). Ťuknutím na kroužek otevřeš vějíř a zaměření zapneš nebo vypneš; vějíř se po chvilce zavře sám (ubývá oranžový kroužek), nebo ťukni jinam. Když prst na kroužku podržíš, tužka položku přeškrtne a lepík ji odlepí — hláška nabídne Zpět. Dlouhá položka je zkrácená, ťuknutím na text se rozbalí; ťuknutím na celý text ho upravíš (Enter uloží, Esc zruší). Lepík ukazuje tři nejnovější položky, další schová pod „a další…“. Počet položek je na lístečku u „Nový trénink“; v editoru právě založeného tréninku je lepík taky.", kw: "priste lepik krouzek zamereni vejir odskrtnout podrzet smazat upravit zkracene a dalsi pocet" },
+      { q: "Jaký je rozdíl mezi Příště a Doladit?", a: "Doladit patří jednomu tréninku — co u něj příště udělat jinak (je v editoru toho tréninku a v Deníčku u zápisu). Příště je obecný seznam, čemu se věnovat na dalších trénincích, bez ohledu na to, který trénink zrovna skládáš — je nahoře v Mých trénincích. Uvnitř otevřeného zaměření jsou nahoře položky s tím zaměřením.", kw: "priste doladit rozdil lepik vzkaz" },
+    ]},
     { title: "Vytváření tréninku", icon: "fa-solid fa-clipboard-list", qa: [
       { q: "Jak založím nový trénink?", a: "Na záložce Tréninky klikni na tlačítko pro založení nového a pojmenuj ho — otevře se editor, kde skládáš jeho obsah. Když ho zakládáš uvnitř nějakého zaměření, bude v něm rovnou zařazený (odškrtnout se to dá kdykoli). Když z něj odejdeš, aniž bys do něj cokoli přidal(a) nebo ho přejmenoval(a), aplikace ho zase smaže — prázdné „Nové tréninky“ se tak v seznamu nehromadí.", kw: "novy trenink zalozit prazdny smaze zmizel" },
       { q: "Jak do tréninku přidám video nebo cvičení z knihovny?", a: "Dvěma způsoby. Buď v editoru tréninku v panelu „Přidat z knihovny“ (na počítači vlevo, na telefonu pod cvičeními tréninku) ťukni na „+“ u videa — jde filtrovat stejně jako v Knihovně, podle složky, štítku, oblíbených. Video přibude na konec tréninku; na telefonu zůstaneš u knihovny a v hlášce „Přidáno do tréninku.“ je „Ukázat“, které tě k němu posune. Nebo naopak z Knihovny: otevři kartu videa a dole je „Přidat do tréninku“, kde si vybereš, do kterého tréninku má přibýt. To samé je i v nabídce pod třemi tečkami u karty v Knihovně.", kw: "pridat video do treninku karta kebab" },
@@ -24112,12 +24635,12 @@ const HELP_DATA = [
     { title: "Deníček odtrénovaných tréninků", icon: "fa-solid fa-book-open", qa: [
       { q: "Co je Deníček?", a: "Tvůj osobní záznam o tom, které tréninky jsi doopravdy odtrénoval(a) a jak to šlo. Ke každému odtrénování si můžeš připsat krátkou poznámku a smajlíkem označit, jak se povedl. Deníček je dobrovolný — kdo ho nevede, v aplikaci o něm neuvidí nic.", kw: "denicek denik odtrenovano poznamka zaznam" },
       { q: "Jak si Deníček zapnu nebo vypnu?", a: "Poprvé se tě aplikace zeptá sama, když odejdeš z Přehledu tréninku (z obrazovky po „Začít trénovat“). Kdykoli později to změníš v profilu přepínačem „Vést deníček“. Vypnutím se záznamy nemažou, jen se přestanou ukazovat; po zapnutí je máš zpátky.", kw: "denicek zapnout vypnout profil vest denicek prepinac" },
-      { q: "Jak zapíšu, že trénink proběhl?", a: "Když odejdeš z Přehledu tréninku, sjede shora na deset vteřin karta „Odtrénováno dnes?“. Ťukni na „Ano, odtrénováno“ a je zapsáno; hned potom můžeš jedním ze tří smajlíků označit, jak se trénink povedl, a ťuknout na „Přidat poznámku“ a napsat, jak to šlo, a pod to do žlutého pole krátký vzkaz pro příště. Když ses na plán jen díval(a), nedělej nic — karta sama zmizí a nic se nezapíše. Křížkem ji zavřeš hned. Trénink, který už dnes zapsaný máš, se znovu neptá.", kw: "odtrenovano dnes lista karta ano poznamka prehled zacit trenovat smajlik hodnoceni povedl" },
+      { q: "Jak zapíšu, že trénink proběhl?", a: "Když odejdeš z Přehledu tréninku, sjede shora na deset vteřin karta „Odtrénováno dnes?“. Ťukni na „Ano, odtrénováno“ a je zapsáno; hned potom můžeš jedním ze tří smajlíků označit, jak se trénink povedl, a ťuknout na „Přidat poznámku“ a napsat, jak to šlo. Pod to patří dvě žlutá pole: s ozubenými kolečky, co u tohohle tréninku doladit, a pod čarou, čemu se věnovat příště obecně (to jde na lepík Příště v Trénincích). Když ses na plán jen díval(a), nedělej nic — karta sama zmizí a nic se nezapíše. Křížkem ji zavřeš hned. Trénink, který už dnes zapsaný máš, se znovu neptá.", kw: "odtrenovano dnes lista karta ano poznamka prehled zacit trenovat smajlik hodnoceni povedl" },
       { q: "Kde najdu všechno odtrénované pohromadě?", a: "V Deníčku. Na záložce Tréninky je vpravo nahoře oranžové tlačítko s knihou (vidí ho jen ten, kdo si deníček vede). Otevře sešit na poslední popsané stránce. Píše se do něj jako do opravdového: od nejstaršího tréninku po nejnovější, každý měsíc začíná na nové stránce razítkem. Na okraji je datum, vedle název podtržený barvami zaměření a pod ním tvoje poznámka. Číslo „2ד na okraji znamená, že jsi ten trénink odtrénoval(a) podruhé.", kw: "denicek sesit obrazovka kniha tlacitko vsechno pohromade prehled odtrenovanych dvoustrana poradi nejstarsi" },
       { q: "Jak v Deníčku listuju?", a: "Šipkami v horních rozích sešitu: doleva je o stránku zpět (starší), doprava dál (novější). Na telefonu stačí táhnout prstem po sešitu do strany, na počítači fungují šipky na klávesnici. Sešit má vždy výšku okna a neroluje se; dlouhý měsíc prostě pokračuje na dalších stránkách a nahoře je tužkou napsané, který měsíc čteš. Na počítači se otáčí celá dvoustrana.", kw: "listovat listovani mesic stranka sipky swipe tahnout prstem starsi novejsi otocit stranku rolovat" },
       { q: "Jak funguje kalendář v Deníčku?", a: "V Deníčku ťukni nahoře na tlačítko s kalendářem (vedle plusu). Místo sešitu se ukáže nástěnný kalendář: barevné čárky v okénku dne jsou zaměření odtrénovaných tréninků, smajlík je hodnocení a číslo (2×) znamená, že se ten den trénovalo víckrát. Šipkami nahoru a dolů otáčíš měsíce. Ťukni na den a pod kalendářem (na počítači vedle něj) uvidíš jeho zápisy; ťuknutí na zápis otevře sešit přesně na něm a Zpět tě vrátí do kalendáře. Ťuknutím na razítko s názvem měsíce uvidíš celou sezónu. Do sešitu se vrátíš stejným tlačítkem s kalendářem.", kw: "kalendar mesic den prehled orientace zapisy tlacitko kalendar nastenny" },
       { q: "Jak uvidím celou sezónu?", a: "V kalendáři ťukni na razítko s názvem měsíce nahoře (dokud to jednou neuděláš, občas problikne) — nebo na telefonu nad kalendářem sevři dva prsty k sobě. Ukáže se celá sezóna od srpna do července: dny s tréninkem jsou podbarvené barvami zaměření, dnešek je v oranžovém rámečku a pod kalendářem jsou všechny zápisy sezóny. Šipkami nahoru a dolů přecházíš mezi sezónami. Ťuknutím na měsíc se otevře jeho list (na počítači ťukni rovnou na den a uvidíš i jeho zápisy). Zpátky na měsíc ťukni znovu na razítko, nebo prsty roztáhni. Kalendář se příště otevře v tom, co jsi měl(a) naposledy. Hledání a zaměření z filtrů platí i tady.", kw: "sezona cela sezona rok rocni prehled kalendar razitko seviti prsty zoom skolni rok" },
-      { q: "Jak v Deníčku najdu starší trénink nebo poznámku?", a: "V kalendáři ťukni na tlačítko s trychtýřem. Otevře se hledání a filtry a zůstanou otevřené, dokud je stejným tlačítkem nezavřeš. Hledá se v názvu tréninku, v poznámkách i ve vzkazech (háčky ani velká písmena nevadí). Vybrat jde sezónu, rok a měsíc — měsíc bez roku najde třeba všechna září ve všech sezónách — a zaměření (u víc zaměření najednou jen zápisy, které mají všechna). Dny, které filtru neodpovídají, v kalendáři vyblednou, a pod kalendářem jsou všechny nalezené zápisy po sezónách. Číslo na tlačítku ukazuje, kolik filtrů máš zapnutých; „Zrušit filtry“ je vypne.", kw: "hledat najit filtr filtry sezona rok mesic zamereni starsi trenink poznamka vzkaz porovnat minula sezona" },
+      { q: "Jak v Deníčku najdu starší trénink nebo poznámku?", a: "V kalendáři ťukni na tlačítko s trychtýřem. Otevře se hledání a filtry a zůstanou otevřené, dokud je stejným tlačítkem nezavřeš. Hledá se v názvu tréninku, v poznámkách i v tom, co doladit (háčky ani velká písmena nevadí). Vybrat jde sezónu, rok a měsíc — měsíc bez roku najde třeba všechna září ve všech sezónách — a zaměření (u víc zaměření najednou jen zápisy, které mají všechna). Dny, které filtru neodpovídají, v kalendáři vyblednou, a pod kalendářem jsou všechny nalezené zápisy po sezónách. Číslo na tlačítku ukazuje, kolik filtrů máš zapnutých; „Zrušit filtry“ je vypne.", kw: "hledat najit filtr filtry sezona rok mesic zamereni starsi trenink poznamka vzkaz porovnat minula sezona" },
       { q: "Jak ukončím sezónu a co je vysvědčení?", a: "Sezóna je školní rok a sama končí 31. 7. Když chceš skončit dřív (třeba po posledním tréninku v červnu), otevři v kalendáři filtry a ťukni na „Ukončit sezónu“. Konec se zapíše ke dni posledního zápisu a všechno potom už patří do další sezóny, i letní soustředění. Pod posledním zápisem sezóny se v sešitu objeví razítko „Konec sezóny“ a nalepené vysvědčení: kolik tréninků jsi odtrénoval(a), jaká zaměření, kolikrát který smajlík a nejčastější trénink. Razítko je i v kalendáři. Omylem ukončenou sezónu vrátíš tlačítkem „Vrátit“ v hlášce, nebo později v kalendáři ve filtrech: vyber tu sezónu a ťukni na „Zrušit konec sezóny“.", kw: "sezona ukoncit sezonu konec sezony skolni rok vysvedceni razitko statistika souhrn cervenec" },
       { q: "Karta zmizela dřív, než jsem stihl(a) odpovědět. Co teď?", a: "Nic se neztratilo. Trénink, u kterého jsi otevřel(a) Přehled a neodpověděl(a), si aplikace poznamená: na tlačítku Deníčku se rozsvítí oranžová tečka a v Deníčku je za posledním záznamem tužkou řádek „… odtrénováno?“. Ťukni na „Ano“ a je zapsáno i se správným datem, nebo na „Ne“ a řádek zmizí. Platí to i tehdy, když jsi telefon zamkl(a) přímo v Přehledu a karta vůbec nevyjela. Po týdnu řádek zmizí sám.", kw: "zmizela nestihl tecka ceka potvrzeni odtrenovano otaznik tuzkou" },
       { q: "Co znamená oranžová tečka na tlačítku Deníčku?", a: "Že aspoň jeden trénink čeká na tvoji odpověď, jestli proběhl. Otevři Deníček a u řádku psaného tužkou ťukni na „Ano“ nebo „Ne“. Kdo nechce odpovídat, nemusí — řádek i tečka po týdnu zmizí. Křížek na kartě „Odtrénováno dnes?“ znamená „ne“ a tečku nerozsvítí.", kw: "tecka oranzova ceka potvrzeni ikona denicek" },
@@ -24131,10 +24654,10 @@ const HELP_DATA = [
       { q: "Upravil(a) jsem trénink po tréninku — změní se i zápis v Deníčku?", a: "Jen když budeš chtít. Úprava po tréninku bývá buď oprava toho, jak trénink doopravdy proběhl (něco jste nestihli, dělali jinak), nebo úprava do příště — a to pozná jen trenér. Proto se aplikace při odchodu z editoru zeptá „Zapsat změny i do zápisu z 20. 11.?“: „Ano“ opraví zápis podle tréninku, „Ne“ ho nechá, jak byl. Ptá se jen u posledního zápisu z posledních sedmi dní, a jen když jsi v tréninku opravdu něco změnil(a). Tip: chceš opravit zápis a zároveň trénink předělat do příště? Nejdřív oprav, odejdi s „Ano“ a pak trénink otevři znovu.", kw: "oprava zapisu upravit po treninku zmena denicek zapsat zmeny do zapisu budoucnost priste" },
       { q: "Proč má zápis v Deníčku jiné zaměření nebo název než trénink?", a: "Zápis si pamatuje, jak trénink vypadal, když jsi ho zapsal(a) — název, zaměření, délku i cvičení. Když trénink potom upravíš, zápis zůstane, jak byl, aby odpovídal tomu, co jsi tehdy trénoval(a) — leda bys při odchodu z editoru u čerstvého zápisu odpověděl(a) „Ano“ na „Zapsat změny i do zápisu?“. Zaměření se řeší zvlášť: když ho u tréninku změníš, aplikace se zeptá, jestli ho změnit i v Deníčku — jen u posledního zápisu, u všech, nebo vůbec. Nový zápis dostane nové zaměření vždycky sám.", kw: "zamereni nazev jiny stary zapis denicek zmena opravit snimek" },
       { q: "Jak uvidím všechna odtrénování jednoho tréninku?", a: "V editoru tréninku ťukni na hlavičku žlutého lepíku („odtrénováno 4× · 9. 10.“). Otevře se Deníček jen s tímto tréninkem — nahoře je místo „Deníček“ jeho název a u záznamů se název neopakuje (ukáže se jen tam, kde se trénink tehdy jmenoval jinak). Upravuje se v něm stejně jako v celém Deníčku. Šipka vlevo nahoře, Esc nebo Zpět v telefonu tě vrátí do editoru.", kw: "vsechna odtrenovani jeden trenink historie filtr editor radek odtrenovano zaznamy" },
-      { q: "Co je žlutý lepík v editoru tréninku?", a: "Vzkaz sám sobě pro příště — třeba „kužely na 3 kroky rozběhu“. Lepík má trénink, který máš v Deníčku aspoň jednou odtrénovaný. Nahoře je, kolikrát a kdy naposledy trénink proběhl, a smajlík posledního hodnocení; ťuknutím otevřeš všechna jeho odtrénování. Pod tím je vzkaz posledního odtrénování. Když ho poslední odtrénování nemá, ukáže se vybledle ten předchozí s datem — ťukni na něj a ulož ho (Enter), ať platí dál, nebo ho přepiš. Na telefonu je lepík sbalený na jeden řádek, šipkou nebo ťuknutím na text se rozbalí; na počítači je vlevo nad „Přidat z knihovny“. V aplikaci ho vidíš jen ty.", kw: "lepik zluty vzkaz pro priste pripominka editor sbalit rozbalit papirek" },
-      { q: "Jak napíšu nebo změním vzkaz pro příště?", a: "Kdekoli z těchhle míst: hned po tréninku na kartě „Zapsáno“ → „Přidat poznámku“ (pod poznámkou je žluté pole na vzkaz); kdykoli v editoru tréninku ťuknutím na text lepíku; v Deníčku u záznamu — vzkaz je schovaný pod žlutou značkou na okraji pod smajlíkem, ťuknutím ho rozbalíš a dalším ťuknutím na text upravíš. K záznamu bez vzkazu ho v Deníčku přidáš, když píšeš poznámku: žluté tlačítko s plusem vedle koše. Vzkaz má nejvýš 180 znaků (posledních 40 se odpočítává) a je bez formátování. Uloží se sám, když z pole odejdeš, nebo klávesou Enter; Esc psaní zruší. Smazáním celého textu vzkaz zmizí.", kw: "vzkaz pro priste napsat zmenit smazat lepik znacka okraj 180 znaku" },
+      { q: "Co je žlutý lepík Doladit v editoru tréninku?", a: "Vzkaz sám sobě, co u tohohle tréninku příště doladit — třeba „kužely na 3 kroky rozběhu“. Lepík má trénink, který máš v Deníčku aspoň jednou odtrénovaný. Nahoře je, kolikrát a kdy naposledy trénink proběhl, a smajlík posledního hodnocení; ťuknutím otevřeš všechna jeho odtrénování. Pod tím je, co doladit, z posledního odtrénování. Když to poslední odtrénování nemá, ukáže se vybledle to předchozí s datem — ťukni na něj a ulož ho (Enter), ať platí dál, nebo ho přepiš. Na telefonu je lepík sbalený na jeden řádek, šipkou nebo ťuknutím na text se rozbalí; na počítači je vlevo nad „Přidat z knihovny“. V aplikaci ho vidíš jen ty. Co trénovat příště obecně (ne u jednoho tréninku), patří na lepík Příště v Trénincích.", kw: "lepik zluty doladit vzkaz pro priste pripominka editor sbalit rozbalit papirek ozubena kolecka" },
+      { q: "Jak napíšu nebo změním, co doladit?", a: "Kdekoli z těchhle míst: hned po tréninku na kartě „Zapsáno“ → „Přidat poznámku“ (pod poznámkou je žluté pole s ozubenými kolečky); kdykoli v editoru tréninku ťuknutím na text lepíku; v Deníčku u záznamu — je schované pod žlutou značkou na okraji pod smajlíkem, ťuknutím ho rozbalíš a dalším ťuknutím na text upravíš. K záznamu bez něj ho v Deníčku přidáš, když píšeš poznámku: žluté tlačítko s plusem vedle koše. Má nejvýš 180 znaků (posledních 40 se odpočítává) a je bez formátování. Uloží se samo, když z pole odejdeš, nebo klávesou Enter; Esc psaní zruší. Smazáním celého textu zmizí.", kw: "doladit vzkaz pro priste napsat zmenit smazat lepik znacka okraj 180 znaku" },
       { q: "Jde změnit vzhled sešitu, velikost písma, rychlost listování a vypnout zvuky?", a: "Ano. V Deníčku ťukni na tlačítko s posuvníky vpravo nahoře. Nahoře vybereš papír jedním ze čtyř vzorků (tlumený nebo bílý, s linkami nebo se čtverečky), pod ním rukopis podle ukázky „Aa“ (Úhledný, Rychlý, Fixou) a vedle něj posuvníkem velikost písma. Reproduktor v rohu zapíná a vypíná zvuky při listování a mazání. Dole je rychlost listování: Pomalu, Středně, Rychle, nebo Vypnuto — pak se list neotáčí a stránka se jen prolne (stejně se chová i telefon, který má v nastavení omezené animace). Na vzorek nebo tlačítko stačí najet myší a ukáže se, co znamená. Papír, rukopis, zvuky a rychlost listování se ukládají k tvému účtu, takže je máš na všech zařízeních. Velikost písma si pamatuje každé zařízení zvlášť — na telefonu můžeš mít větší než na monitoru. Čára u data a razítko měsíce berou hlavní barvu z tvého profilu. Papír zůstává světlý i v tmavém režimu.", kw: "vzhled sesit papir linkovany ctvereckovany rukopis pismo barva papiru zvuk zvuky vypnout ticho velikost pisma vetsi mensi posuvnik rychlost listovani otaceni listu animace pomalu rychle vzorek" },
-      { q: "Kdo moje záznamy a poznámky vidí?", a: "V aplikaci jen ty — i vzkazy pro příště. Kolegové je nevidí ani u tréninků, které máš na Tržišti, a při klonování tréninku se nepřenášejí. Když si kolega odtrénuje tvůj trénink z Tržiště, má vlastní záznam ve vlastním Deníčku. Záznam si pamatuje, jak trénink vypadal v den odtrénování, takže zůstane, i když trénink později upravíš nebo smažeš. Kvůli bezpečí dat jsou Deníčky všech trenérů i v záloze, kterou stahuje správce aplikace; v aplikaci je ale nečte ani on.", kw: "soukrome kdo vidi kolegove trziste klon poznamky zaloha spravce" },
+      { q: "Kdo moje záznamy a poznámky vidí?", a: "V aplikaci jen ty — i to, co doladit, a lepík Příště. Kolegové je nevidí ani u tréninků, které máš na Tržišti, a při klonování tréninku se nepřenášejí. Když si kolega odtrénuje tvůj trénink z Tržiště, má vlastní záznam ve vlastním Deníčku. Záznam si pamatuje, jak trénink vypadal v den odtrénování, takže zůstane, i když trénink později upravíš nebo smažeš. Kvůli bezpečí dat jsou Deníčky všech trenérů i v záloze, kterou stahuje správce aplikace; v aplikaci je ale nečte ani on.", kw: "soukrome kdo vidi kolegove trziste klon poznamky zaloha spravce" },
       { q: "Jeden trénink jsem odtrénoval(a) víckrát, třeba i dvakrát za den. Jde to zapsat?", a: "Ano. Každé odtrénování je samostatný záznam s vlastním datem a poznámkou, i když jsou dvě ve stejný den (třeba se dvěma kategoriemi po sobě). Když je trénink dnes už zapsaný, karta „Odtrénováno dnes znovu?“ se zeptá až po půl hodině od posledního zápisu — kdo se do Přehledu jen vrátí, otázku nedostane. Na lepíku v editoru pak vidíš, kolikrát trénink proběhl a kdy naposledy.", kw: "vickrat opakovane dvakrat znovu dve kategorie stejny den" }
     ]},
     { title: "Navrhnout trénink", icon: "fa-solid fa-wand-magic-sparkles", qa: [
@@ -24332,7 +24855,7 @@ document.getElementById("helpSearchInput").addEventListener("input", (e) => rend
      vlezeš dovnitř složky a čekáš, že tě Zpět / Escape vrátí na dlaždice, ne rovnou z appky.
      Tím, že se sem přidá, funguje obojí bez jediného řádku nové logiky — schová se přes
      svoje vlastní tlačítko Zpět (viz CLOSE_TRIGGERS). */
-  const TRACKED_SELECTOR = ".modal-backdrop, #trainingModeView, #overviewView, #editorView, #denikView, #denikKal, #denikZKal, #focusHead";
+  const TRACKED_SELECTOR = ".modal-backdrop, #trainingModeView, #overviewView, #editorView, #denikView, #denikKal, #denikZKal, #focusHead, #pristeListek, #pristeVejir";
   // Mapování otevřeného okna -> jeho vlastní zavírací tlačítko. Appka radši "klikne" na
   // existující tlačítko (ať se spustí i případné vedlejší účinky zavření), než aby okno
   // zavírala natvrdo sama. Prázdná hodnota = okno záměrně nemá zavírací tlačítko (viz
@@ -24389,6 +24912,8 @@ document.getElementById("helpSearchInput").addEventListener("input", (e) => rend
     overviewView: "ovBackBtn",
     editorView: "backToTrainingsBtn",
     focusHead: "focusBackBtn",
+    pristeListek: "pristeListekScrim",
+    pristeVejir: "pristeVejirScrim",
   };
 
   const navStack = []; // sledované prvky, které appka aktuálně považuje za "otevřené", v pořadí otevření
