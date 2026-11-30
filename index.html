@@ -275,6 +275,28 @@ body.dark-mode{
 @keyframes prOdlep{to{opacity:0;transform:translateX(34px) rotate(5deg);}}
 .pr-dalsi{display:inline-flex;align-items:center;gap:5px;margin:2px 0 0 26px;padding:2px 0;border:0;background:transparent;font:600 13px var(--font-body);color:#6F6845;cursor:pointer;}
 .pr-radek .lp-pole{flex:1;min-width:0;}
+/* Kolo 58: priorita (vysoká = vykřičník + zvýrazňovač, nízká = vybledlá tužka) a pořadí (úchyt, tah do strany). */
+.pr-radek{position:relative;border-radius:4px;}
+.pr-radek.pr-hranice{border-top:1.5px dashed rgba(31,58,122,.28);margin-top:3px;padding-top:2px;}
+.pr-radek[data-prio="1"] .pr-text::before{content:"!";color:#C7361E;font-weight:700;margin-right:5px;font-size:1.15em;}
+.pr-radek[data-prio="1"] .pr-z{background:linear-gradient(transparent 52%,rgba(255,128,90,.55) 52%,rgba(255,128,90,.55) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 2px;}
+.pr-radek[data-prio="-1"] .pr-text{opacity:.52;}
+.pr-text{touch-action:pan-y;}
+.pr-uchyt{flex:none;width:30px;height:var(--lp-r);margin:0 -6px 0 0;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:grab;touch-action:none;color:#8C8350;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.pr-uchyt svg{width:12px;height:18px;display:block;}
+.pr-radek.pr-tazeny{z-index:3;background:#FFF3B0;box-shadow:0 6px 14px rgba(0,0,0,.25);}
+.pr-radek.pr-tazeny,.pr-radek.pr-tazeny .pr-uchyt{cursor:grabbing;}
+.pr-stopa{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 8px;border-radius:5px;font:700 12px var(--font-body);color:#fff;opacity:0;pointer-events:none;white-space:nowrap;}
+.pr-stopa.nahoru{left:-4px;background:#C7361E;}
+.pr-stopa.dolu{right:-4px;background:#7A7A6A;}
+.pv-prio{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-top:1px solid var(--line);margin-top:6px;padding:7px 4px 1px;}
+.pv-mrizka.hidden + .pv-prio{border-top:0;margin-top:0;padding-top:1px;}
+.pv-prio .pv-ppl{font:600 12px var(--font-body);color:var(--ink-soft);margin-right:auto;padding-left:6px;}
+.pv-prio button{font:700 13px var(--font-body);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.pv-prio button b{color:#E0482B;}
+.pv-prio button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink);}
+.pv-prio button[aria-pressed="true"] b{color:#FF8A70;}
+.pv-prio button:focus-visible{outline:2px solid var(--chalk);outline-offset:1px;}
 /* plovoucí tlačítko — jen telefon, jen Moje tréninky (stejné místo jako „Přidat“ v Knihovně) */
 .priste-fab{display:none;}
 @media(max-width:640px){
@@ -4080,7 +4102,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
 <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Nahoru"><i class="fa-solid fa-arrow-up"></i></button>
 <!-- Lepík Příště (kolo 56): lísteček na psaní (vyjede z plovoucího tlačítka / z tlačítka v liště) a vějíř zaměření -->
 <div id="pristeListek" class="priste-listek-wrap hidden"><div class="pl-scrim" id="pristeListekScrim"></div><div class="denik-lepik pl-karta" id="pristeListekKarta"><div class="lp-papir"><div class="pr-hlava"><svg class="priste-ikona" viewBox="0 0 30 30" aria-hidden="true"><path d="M4.5 4.2 C11 3.6 19 3.9 25.6 4.4 C26 11 25.8 18.5 25.4 25.3 C19 25.8 14 25.7 10.2 25.6 C7.6 23.2 5.6 21 4 18.6 C4.2 13.5 4.1 8.5 4.5 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 18.6 C6.6 18.2 8.9 18.4 10.4 18.7 C10.6 21 10.5 23.4 10.2 25.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 13.5 H20.5 M17 9.8 L20.8 13.5 L17 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Příště</span></div><textarea class="lp-pole" id="pristeListekPole" rows="2" maxlength="180" placeholder="Čemu se věnovat příště…" aria-label="Čemu se věnovat příště"></textarea><span class="lp-zbyva" hidden></span><button type="button" class="pl-ulozit" id="pristeListekUlozit" aria-label="Uložit"><i class="fa-solid fa-check"></i></button></div><span class="lp-roh"></span></div></div>
-<div id="pristeVejir" class="priste-vejir hidden"><div class="pv-scrim" id="pristeVejirScrim"></div><div class="pv-panel" id="pristeVejirPanel"><div class="pv-mrizka" id="pristeVejirKapsle" role="group" aria-label="Zaměření"></div></div><svg class="pv-obrys" id="pristeVejirObrys" aria-hidden="true"><path class="okraj"></path><path class="cas"></path></svg></div>
+<div id="pristeVejir" class="priste-vejir hidden"><div class="pv-scrim" id="pristeVejirScrim"></div><div class="pv-panel" id="pristeVejirPanel"><div class="pv-mrizka" id="pristeVejirKapsle" role="group" aria-label="Zaměření"></div><div class="pv-prio" id="pristeVejirPrio" role="group" aria-label="Priorita"><span class="pv-ppl">Priorita</span><button type="button" data-prio="1" aria-pressed="false"><b>!</b> vysoká</button><button type="button" data-prio="0" aria-pressed="false">běžná</button><button type="button" data-prio="-1" aria-pressed="false">↓ nízká</button></div></div><svg class="pv-obrys" id="pristeVejirObrys" aria-hidden="true"><path class="okraj"></path><path class="cas"></path></svg></div>
 <!-- Úklid 21. 9. 2026: pevný pás nahoře, tlačítka zleva doprava, jednotné barvy (jen Vypnout červené).
      pre-wrap je jen na samotném záznamu — na celém panelu by mezery a konce řádků v tomhle HTML
      udělaly nad pásem prázdné místo. -->
@@ -4413,7 +4435,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-11-30 04:22";
+const APP_VERSION = "2026-11-30 21:13";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -15712,9 +15734,15 @@ function denikPoOdchoduZPrehledu(trainingId) {
    - kroužek vlevo = barva zaměření (víc = dílky jako koláč): ťuk otevře vějíř, podržení
      (tužka položku přeškrtá) ji odškrtne — guma, odlepí se, hláška nabídne Zpět;
    - vějíř: ťuk kapsli zapne/vypne, po chvilce se zavře sám (ubývající kroužek), ťuk mimo hned;
-   - text: zkrácený (40 znaků) se ťuknutím rozbalí, celý se ťuknutím otevře k úpravě. */
+   - text: zkrácený (40 znaků) se ťuknutím rozbalí, celý se ťuknutím otevře k úpravě.
+   Kolo 58 (Mek 30. 11.): priorita vysoká / běžná / nízká řadí sama (vysoká nahoře), ručně se přesouvá
+   jen uvnitř stejné priority (úchyt vpravo; na hranici priority se řádek zarazí). Prioritu nastaví řádek
+   v panelu, nebo tah řádku do strany (doprava vyšší, doleva nižší; kam už nejde, řádek nepustí).
+   Pořadí je číslo „poradi“ (menší = výš); nová položka dostane nejmenší → nahoru mezi běžné. */
 const PRISTE_MAX = 180, PRISTE_ZKRATIT = 40, PRISTE_UKAZAT = 3, PRISTE_PODRZENI_MS = 600;
 const PRISTE_VEJIR_PO_VYBERU_MS = 6000;   // kolo 57: odpočet až po prvním výběru, 6 s (Mek)
+const PRISTE_STRANA_PX = 50;   // kolo 58: o kolik táhnout řádek do strany, aby se změnila priorita
+const PRISTE_UCHYT = '<svg viewBox="0 0 12 18" aria-hidden="true" fill="currentColor"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></svg>';
 const PRISTE_IKONA = '<svg class="priste-ikona" viewBox="0 0 30 30" aria-hidden="true"><path d="M4.5 4.2 C11 3.6 19 3.9 25.6 4.4 C26 11 25.8 18.5 25.4 25.3 C19 25.8 14 25.7 10.2 25.6 C7.6 23.2 5.6 21 4 18.6 C4.2 13.5 4.1 8.5 4.5 4.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 18.6 C6.6 18.2 8.9 18.4 10.4 18.7 C10.6 21 10.5 23.4 10.2 25.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 13.5 H20.5 M17 9.8 L20.8 13.5 L17 17.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 state.priste = { polozky: {}, nacteno: false };
 let pristeRozbalene = new Set();   // zkrácené položky rozbalené ťuknutím
@@ -15722,25 +15750,37 @@ let pristeVse = false;             // „a další N“ rozbalené
 let pristePise = null;             // { id, kde } — položka, která se právě upravuje
 let pristeNovyTrenink = null;      // trénink založený teď přes Nový trénink: v jeho editoru je lepík vidět
 let pristeVTreninkach = false;
-let pristePrilet = null;          // kolo 57: nová položka je schovaná, dokud k ní lísteček nedoletí     // renderTrainings: lepík patří na obrazovku (Moje tréninky, nehledá se)
+let pristePrilet = null;          // kolo 57: nová položka je schovaná, dokud k ní lísteček nedoletí
+let pristeZvyraznit = null;       // kolo 58: položka, která se po změně priority / přesunu krátce rozsvítí
+let pristeTah = null;             // kolo 58: přesun úchytem { el, radek, y0, top0, h, ids }
+let pristeStrana = null;          // kolo 58: tah řádku do strany { el, radek, x0, dx }
 
 /** Text položky: prostý, na jednom řádku, nejvýš 180 znaků; jinak "". */
 function pristeTextZ(v) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, PRISTE_MAX) : ""; }
 function pristePolozkaZ(d) {
   const text = pristeTextZ(d && d.text);
   if (!text || !d.id) return null;
+  const vytvoreno = typeof d.vytvoreno === "number" ? d.vytvoreno : 0;
   return { id: String(d.id), text, zamereni: Array.isArray(d.zamereni) ? d.zamereni.filter(k => typeof k === "string") : [],
-    vytvoreno: typeof d.vytvoreno === "number" ? d.vytvoreno : 0, upraveno: typeof d.upraveno === "number" ? d.upraveno : 0 };
+    vytvoreno, upraveno: typeof d.upraveno === "number" ? d.upraveno : 0,
+    // kolo 58: položky z dřívějška jsou běžné a drží dnešní pořadí (nejnovější nahoře)
+    priorita: d.priorita === 1 || d.priorita === -1 ? d.priorita : 0,
+    poradi: typeof d.poradi === "number" && isFinite(d.poradi) ? d.poradi : -vytvoreno };
 }
 /** Zaměření položky v pořadí ze Spravovat zaměření; smazaná zaměření se neukazují. */
 function pristeZamereni(p) {
   const m = new Set(p.zamereni || []);
   return state.trainingFocus.filter(f => m.has(f.key));
 }
-/** Nejnovější nahoře; uvnitř otevřeného zaměření jsou jeho položky první (Mek, 6B). */
+/** Kolo 58: podle priority (vysoká nahoře), uvnitř podle ručního pořadí. */
+function pristeRadit(a, b) { return (b.priorita - a.priorita) || (a.poradi - b.poradi) || (a.id < b.id ? -1 : 1); }
+function pristeVZamereni() { return !!openFocusKey && openFocusKey !== FOCUS_FAV && openFocusKey !== FOCUS_NONE; }
+/** Skupina, uvnitř které jde položka přesouvat: priorita (a uvnitř zaměření ještě „má / nemá ho“). */
+function pristeSkupina(p) { return (pristeVZamereni() && (p.zamereni || []).includes(openFocusKey) ? "z" : "o") + p.priorita; }
+/** Uvnitř otevřeného zaměření jsou jeho položky první (Mek, 6B), každá část seřazená podle priority (kolo 58, A). */
 function pristeSeznam() {
-  const vse = Object.values(state.priste.polozky).sort((a, b) => (b.vytvoreno - a.vytvoreno) || (a.id < b.id ? -1 : 1));
-  if (!openFocusKey || openFocusKey === FOCUS_FAV || openFocusKey === FOCUS_NONE) return vse;
+  const vse = Object.values(state.priste.polozky).sort(pristeRadit);
+  if (!pristeVZamereni()) return vse;
   const sem = vse.filter(p => (p.zamereni || []).includes(openFocusKey));
   return sem.concat(vse.filter(p => !(p.zamereni || []).includes(openFocusKey)));
 }
@@ -15767,7 +15807,8 @@ async function pristeNacti() {
 function pristeUloz(p) {
   if (!uidCurrent) return;
   state.priste.polozky[p.id] = p;
-  setDoc(doc(db, "users", uidCurrent, "priste", p.id), { text: p.text, zamereni: p.zamereni || [], vytvoreno: p.vytvoreno, upraveno: p.upraveno })
+  setDoc(doc(db, "users", uidCurrent, "priste", p.id), { text: p.text, zamereni: p.zamereni || [], vytvoreno: p.vytvoreno, upraveno: p.upraveno,
+    priorita: p.priorita || 0, poradi: p.poradi })
     .catch(e => {
       console.warn("Položku lepíku se nepodařilo uložit:", e);
       logDebug("[příště] uložení selhalo: " + (e && (e.code || e.message)));
@@ -15778,7 +15819,9 @@ function pristeUloz(p) {
 /** Nová položka; uvnitř otevřeného zaměření ho rovnou dostane (jako Nový trénink). */
 function pristePridej(text, zamereni) {
   const ted = Date.now();
-  const p = { id: uid(), text: pristeTextZ(text), zamereni: zamereni || [], vytvoreno: ted, upraveno: ted };
+  // kolo 58: nejmenší pořadí → nahoru mezi běžné (Mek, A)
+  const min = Math.min(-ted, ...Object.values(state.priste.polozky).map(x => x.poradi - 1));
+  const p = { id: uid(), text: pristeTextZ(text), zamereni: zamereni || [], vytvoreno: ted, upraveno: ted, priorita: 0, poradi: min };
   if (!p.text) return null;
   pristeUloz(p);
   return p;
@@ -15796,6 +15839,45 @@ function pristeOdskrtni(id) {
   toast(`Odškrtnuto: ${pristeKratce(p.text)}`, 5000, "ok", { text: "Zpět", fn: () => pristeUloz(Object.assign({}, p)) });
 }
 
+/* ---- pořadí a priorita (kolo 58) ---- */
+/** Pořadí mezi dvěma sousedy ze stejné priority (a nad, b pod; chybějící = kraj); null, když mezi nimi dojde místo. */
+function pristePoradiMezi(a, b) {
+  if (a && b) { const m = (a.poradi + b.poradi) / 2; return m > a.poradi && m < b.poradi ? m : null; }
+  if (a) return a.poradi + 1;
+  if (b) return b.poradi - 1;
+  return 0;
+}
+/** Postaví položku do priority `priorita`: hned za `kam.za`, před `kam.pred`, na `kam.konec`, jinak na začátek.
+    Zapíše jen ji; když mezi sousedy dojde místo, přečísluje celou prioritu. */
+function pristeUmisti(p, priorita, kam, zmenaPriority) {
+  const sk = Object.values(state.priste.polozky).filter(x => x.priorita === priorita && x.id !== p.id).sort(pristeRadit);
+  const iZa = kam.za ? sk.findIndex(x => x.id === kam.za) : -1, iPred = kam.pred ? sk.findIndex(x => x.id === kam.pred) : -1;
+  const i = iZa >= 0 ? iZa + 1 : iPred >= 0 ? iPred : kam.konec ? sk.length : 0;
+  const zmena = zmenaPriority ? { priorita, upraveno: Date.now() } : { priorita };
+  const poradi = pristePoradiMezi(sk[i - 1], sk[i]);
+  if (poradi !== null) { pristeUloz(Object.assign({}, p, zmena, { poradi })); return; }
+  sk.splice(i, 0, p);
+  sk.forEach((x, j) => pristeUloz(Object.assign({}, x, x.id === p.id ? zmena : {}, { poradi: j })));
+}
+/** Povýšená jde na konec nové priority, snížená na začátek — leží tam, kudy přišla. */
+function pristeZmenPrioritu(id, priorita) {
+  const p = state.priste.polozky[id];
+  if (!p || p.priorita === priorita || priorita < -1 || priorita > 1) return;
+  pristeZvyraznit = id;
+  pristeUmisti(p, priorita, priorita > p.priorita ? { konec: true } : {}, true);
+}
+/** Klávesnice na úchytu: o jedno místo nahoru / dolů uvnitř skupiny. */
+function pristePosun(el, kde, id, smer) {
+  const sez = pristeSeznam(), i = sez.findIndex(x => x.id === id), p = sez[i];
+  if (!p) return;
+  const s = sez[i + smer];
+  if (!s || pristeSkupina(s) !== pristeSkupina(p)) return;
+  if (i + smer >= PRISTE_UKAZAT) pristeVse = true;
+  pristeUmisti(p, p.priorita, smer < 0 ? { pred: s.id } : { za: s.id });
+  const u = el.querySelector(`.pr-radek[data-id="${CSS.escape(id)}"] .pr-uchyt`);
+  if (u) u.focus({ preventScroll: true });
+}
+
 /* ---- vykreslení ---- */
 function pristeKrouzekSvg(p) {
   const cols = pristeZamereni(p).map(f => f.color);
@@ -15809,22 +15891,25 @@ function pristeKrouzekSvg(p) {
   }).join("");
   return `<svg viewBox="0 0 16 16" aria-hidden="true">${dily}<circle cx="8" cy="8" r="7" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/></svg>`;
 }
-function pristeRadekHtml(p, kde) {
+function pristeRadekHtml(p, kde, hranice, uchyt) {
   const pise = pristePise && pristePise.id === p.id && pristePise.kde === kde;
   const zkraceny = !pise && p.text.length > PRISTE_ZKRATIT && !pristeRozbalene.has(p.id);
   const zam = pristeZamereni(p).map(f => f.label).join(", ");
-  return `<div class="pr-radek${pristePrilet === p.id ? " pr-prilet" : ""}" data-id="${esc(p.id)}">`
-    + `<button type="button" class="pr-kr" data-pr="kr" aria-label="${esc((zam ? "Zaměření: " + zam + ". Změnit" : "Vybrat zaměření") + ". Podržením odškrtneš.")}">${pristeKrouzekSvg(p)}</button>`
+  const prio = p.priorita === 1 ? "Vysoká priorita. " : p.priorita === -1 ? "Nízká priorita. " : "";
+  return `<div class="pr-radek${pristePrilet === p.id ? " pr-prilet" : ""}${hranice ? " pr-hranice" : ""}" data-id="${esc(p.id)}" data-prio="${p.priorita}" data-skup="${pristeSkupina(p)}">`
+    + `<button type="button" class="pr-kr" data-pr="kr" aria-label="${esc(prio + (zam ? "Zaměření: " + zam + ". Změnit" : "Vybrat zaměření") + ". Podržením odškrtneš.")}">${pristeKrouzekSvg(p)}</button>`
     + (pise
       ? `<textarea class="lp-pole" rows="1" maxlength="${PRISTE_MAX}" aria-label="Upravit položku lepíku Příště">${esc(p.text)}</textarea>`
-      : `<div class="pr-text${zkraceny ? " zkraceny" : ""}" data-pr="text" role="button" tabindex="0" aria-label="${zkraceny ? "Rozbalit" : "Upravit"}: ${esc(p.text)}"><span class="pr-t">${esc(zkraceny ? pristeKratce(p.text) : p.text)}</span></div>`)
+      : `<div class="pr-text${zkraceny ? " zkraceny" : ""}" data-pr="text" role="button" tabindex="0" aria-label="${esc(prio)}${zkraceny ? "Rozbalit" : "Upravit"}: ${esc(p.text)}"><span class="pr-z"><span class="pr-t">${esc(zkraceny ? pristeKratce(p.text) : p.text)}</span></span></div>`)
+    + (uchyt && !pise ? `<button type="button" class="pr-uchyt" data-pr="uchyt" aria-label="Přesunout (šipky nahoru a dolů): ${esc(p.text)}">${PRISTE_UCHYT}</button>` : "")
+    + '<span class="pr-stopa nahoru" aria-hidden="true">▲ vyšší</span><span class="pr-stopa dolu" aria-hidden="true">nižší ▼</span>'
     + "</div>";
 }
 function pristeLepikHtml(sez, kde) {
   const n = sez.length, vidim = pristeVse ? sez : sez.slice(0, PRISTE_UKAZAT);
   return '<div class="lp-papir">'
     + `<div class="pr-hlava">${PRISTE_IKONA}<span>Příště</span>${n > 1 ? `<span class="pr-n">${n}</span>` : ""}</div>`
-    + vidim.map(p => pristeRadekHtml(p, kde)).join("")
+    + vidim.map((p, i) => pristeRadekHtml(p, kde, i > 0 && pristeSkupina(vidim[i - 1]) !== pristeSkupina(p), n > 1)).join("")
     + (n > PRISTE_UKAZAT ? `<button type="button" class="pr-dalsi" data-pr="vse" aria-expanded="${pristeVse}">${pristeVse ? "méně" : "a další " + (n - PRISTE_UKAZAT)} <i class="fa-solid fa-chevron-${pristeVse ? "up" : "down"}"></i></button>` : "")
     + '</div><span class="lp-roh"></span>';
 }
@@ -15832,13 +15917,27 @@ function pristeVyplnLepik(el, ukaz, sez, kde) {
   if (!ukaz || !sez.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
   // Rozepsaná úprava se nepřekresluje (např. když mezitím doběhne načtení z jiného zařízení).
   if (pristePise && pristePise.kde === kde && el.querySelector("textarea")) return;
+  if ((pristeTah && pristeTah.el === el) || (pristeStrana && pristeStrana.el === el)) return;   // kolo 58: během tahu ne
+  // kolo 58: řádky, které se po změně posunuly, k novému místu dojedou (FLIP)
+  const pred = {};
+  if (!el.classList.contains("hidden")) el.querySelectorAll(".pr-radek").forEach(r => { pred[r.dataset.id] = r.getBoundingClientRect().top; });
   el.classList.remove("hidden");
   el.dataset.pismo = state.denik.vzhled.pismo;
   denikNactiPismo(state.denik.vzhled.pismo);
   el.innerHTML = pristeLepikHtml(sez, kde);
+  const bezPohybu = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.querySelectorAll(".pr-radek").forEach(r => {
+    const t = pred[r.dataset.id];
+    if (!bezPohybu && t !== undefined && r.animate) {
+      const d = t - r.getBoundingClientRect().top;
+      if (Math.abs(d) > 1) r.animate([{ transform: `translateY(${Math.round(d)}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.3,1)" });
+    }
+    if (pristeZvyraznit === r.dataset.id && !bezPohybu) r.classList.add("pr-pristal");
+  });
 }
 function pristeRender() {
   const sez = pristeSeznam(), n = sez.length;
+  setTimeout(() => { pristeZvyraznit = null; }, 0);
   const poc = document.getElementById("pristePocet");
   poc.textContent = n ? String(n) : "";
   poc.classList.toggle("hidden", !n);
@@ -15895,8 +15994,76 @@ function pristeDrzeniZrus() {
   if (!pristeDrzeni.hotovo) pristeDrzeni.radek.classList.remove("skrtam");
   pristeDrzeni = null;
 }
+/* ---- přesun úchytem (kolo 58): řádek jede za prstem, uvnitř své skupiny přeskakuje sousedy,
+   na hranici priority (a na kraji) se zarazí. Uloží se až po puštění. ---- */
+function pristeSoused(r, smer) { const s = smer < 0 ? r.previousElementSibling : r.nextElementSibling; return s && s.classList.contains("pr-radek") ? s : null; }
+function pristeHranice(papir) {
+  const r = [...papir.querySelectorAll(".pr-radek")];
+  r.forEach((x, i) => x.classList.toggle("pr-hranice", i > 0 && r[i - 1].dataset.skup !== x.dataset.skup));
+}
+function pristeTahZacni(el, radek, e) {
+  e.preventDefault();
+  pristeDrzeniZrus();
+  pristeVejirZavri();
+  try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  pristeTah = { el, radek, y0: e.clientY, top0: radek.offsetTop, h: radek.offsetHeight, ids: [...radek.parentNode.querySelectorAll(".pr-radek")].map(x => x.dataset.id).join() };
+  radek.classList.add("pr-tazeny");
+}
+function pristeTahPohyb(e) {
+  const t = pristeTah, r = t.radek;
+  let y = t.top0 + (e.clientY - t.y0);
+  for (let i = 0; i < 8; i++) {
+    const c = y + t.h / 2, prev = pristeSoused(r, -1), next = pristeSoused(r, 1);
+    const s = prev && prev.dataset.skup === r.dataset.skup && c < prev.offsetTop + prev.offsetHeight / 2 ? prev
+      : next && next.dataset.skup === r.dataset.skup && c > next.offsetTop + next.offsetHeight / 2 ? next : null;
+    if (!s) break;
+    const t0 = s.getBoundingClientRect().top;
+    r.parentNode.insertBefore(r, s === prev ? s : s.nextSibling);
+    pristeHranice(r.parentNode);
+    const d = t0 - s.getBoundingClientRect().top;
+    if (s.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) s.animate([{ transform: `translateY(${Math.round(d)}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+  }
+  const prev = pristeSoused(r, -1), next = pristeSoused(r, 1);
+  if (!prev || prev.dataset.skup !== r.dataset.skup) y = Math.max(y, r.offsetTop - 6);
+  if (!next || next.dataset.skup !== r.dataset.skup) y = Math.min(y, r.offsetTop + 6);
+  r.style.transform = `translateY(${Math.round(y - r.offsetTop)}px)`;
+}
+function pristeTahKonec() {
+  const t = pristeTah;
+  pristeTah = null;
+  const r = t.radek, p = state.priste.polozky[r.dataset.id];
+  const ids = [...r.parentNode.querySelectorAll(".pr-radek")].map(x => x.dataset.id).join();
+  if (!p || ids === t.ids) { r.classList.remove("pr-tazeny"); r.style.transform = ""; pristeRender(); return; }
+  const prev = pristeSoused(r, -1), next = pristeSoused(r, 1);
+  const za = prev && prev.dataset.skup === r.dataset.skup ? prev.dataset.id : null;
+  const pred = !za && next && next.dataset.skup === r.dataset.skup ? next.dataset.id : null;
+  pristeUmisti(p, p.priorita, za ? { za } : { pred });
+}
+/* ---- tah do strany (kolo 58): doprava = vyšší priorita, doleva = nižší; kam už nejde, řádek nepustí ---- */
+function pristeStranaPohyb(e) {
+  const s = pristeStrana, p = state.priste.polozky[s.radek.dataset.id];
+  if (!p) return;
+  const dx = Math.max(p.priorita > -1 ? -90 : 0, Math.min(p.priorita < 1 ? 90 : 0, e.clientX - s.x0));
+  s.dx = dx;
+  s.radek.style.transform = `translateX(${Math.round(dx)}px)`;
+  s.radek.querySelector(".pr-stopa.nahoru").style.opacity = dx > 20 ? String(Math.min(1, (dx - 20) / 30)) : "0";
+  s.radek.querySelector(".pr-stopa.dolu").style.opacity = dx < -20 ? String(Math.min(1, (-dx - 20) / 30)) : "0";
+}
+function pristeStranaKonec() {
+  const { radek, dx } = pristeStrana;
+  pristeStrana = null;
+  const id = radek.dataset.id, p = state.priste.polozky[id];
+  radek.querySelectorAll(".pr-stopa").forEach(x => { x.style.opacity = "0"; });
+  if (radek.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) radek.animate([{ transform: `translateX(${Math.round(dx)}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+  radek.style.transform = "";
+  if (!p) return;
+  const nova = dx >= PRISTE_STRANA_PX ? p.priorita + 1 : dx <= -PRISTE_STRANA_PX ? p.priorita - 1 : p.priorita;
+  if (nova !== p.priorita) setTimeout(() => pristeZmenPrioritu(id, nova), 160);
+}
 function pristeLepikNapoj(el, kde) {
   el.addEventListener("pointerdown", (e) => {
+    const uch = e.target.closest(".pr-uchyt");
+    if (uch && !(e.pointerType === "mouse" && e.button !== 0)) { pristeTahZacni(el, uch.closest(".pr-radek"), e); return; }
     // Kolo 57: podržet jde kroužek i text položky (Mek).
     const tl = e.target.closest(".pr-kr, .pr-text");
     if (!tl || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -15918,17 +16085,37 @@ function pristeLepikNapoj(el, kde) {
     }, PRISTE_PODRZENI_MS);
   });
   el.addEventListener("pointermove", (e) => {
+    if (pristeTah && pristeTah.el === el) { pristeTahPohyb(e); return; }
+    if (pristeStrana && pristeStrana.el === el) { pristeStranaPohyb(e); return; }
+    // Kolo 58: prst jede do strany → tah řádku (priorita), ne podržení ani posouvání.
+    if (pristeDrzeni && !pristeDrzeni.hotovo) {
+      const dx = e.clientX - pristeDrzeni.x, dy = e.clientY - pristeDrzeni.y;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) && !el.querySelector("textarea")) {
+        const radek = pristeDrzeni.radek, x0 = pristeDrzeni.x;
+        pristeDrzeniZrus();
+        pristeKlikIgnoruj = true;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        pristeStrana = { el, radek, x0, dx: 0 };
+        pristeStranaPohyb(e);
+        return;
+      }
+    }
     // Prst se rozjel (posouvání stránky) — to není ťuk ani podržení.
     if (pristeDrzeni && !pristeDrzeni.hotovo && Math.hypot(e.clientX - pristeDrzeni.x, e.clientY - pristeDrzeni.y) > 10) {
       pristeDrzeniZrus();
       pristeKlikIgnoruj = true;
     }
   });
-  const pust = () => { if (pristeDrzeni && pristeDrzeni.hotovo) { pristeKlikIgnoruj = true; pristeDrzeni = null; return; } pristeDrzeniZrus(); };
+  const pust = () => {
+    if (pristeTah && pristeTah.el === el) { pristeTahKonec(); return; }
+    if (pristeStrana && pristeStrana.el === el) { pristeStranaKonec(); return; }
+    if (pristeDrzeni && pristeDrzeni.hotovo) { pristeKlikIgnoruj = true; pristeDrzeni = null; return; }
+    pristeDrzeniZrus();
+  };
   el.addEventListener("pointerup", pust);
   el.addEventListener("pointercancel", pust);
-  el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pust(); });
-  el.addEventListener("contextmenu", (e) => { if (e.target.closest(".pr-kr, .pr-text")) e.preventDefault(); });
+  el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pristeTah && !pristeStrana) pust(); });
+  el.addEventListener("contextmenu", (e) => { if (e.target.closest(".pr-kr, .pr-text, .pr-uchyt")) e.preventDefault(); });
   el.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pr]");
     if (!b) return;
@@ -15951,6 +16138,8 @@ function pristeLepikNapoj(el, kde) {
     if (t.matches && t.matches(".pr-text") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); }
     // Klávesnice: Delete na kroužku = odškrtnout (podržení myší jde taky).
     if (t.matches && t.matches(".pr-kr") && e.key === "Delete") { e.preventDefault(); denikZvuk("guma"); pristeOdskrtni(t.closest(".pr-radek").dataset.id); }
+    // Kolo 58: šipky na úchytu přesouvají uvnitř priority.
+    if (t.matches && t.matches(".pr-uchyt") && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); pristePosun(el, kde, t.closest(".pr-radek").dataset.id, e.key === "ArrowUp" ? -1 : 1); }
   });
 }
 pristeLepikNapoj(document.getElementById("pristeLepik"), "treninky");
@@ -15965,11 +16154,13 @@ pristeLepikNapoj(document.getElementById("pristeLepikEditor"), "editor");
 let pristeVejirStav = null;   // { id, casovac }
 function pristeVejirOtevri(origin, id) {
   const p = state.priste.polozky[id];
-  if (!p || !state.trainingFocus.length || !origin || !origin.isConnected) return;
+  if (!p || !origin || !origin.isConnected) return;   // kolo 58: i bez zaměření (je tam priorita)
   pristeVejirZavri();
   const wrap = document.getElementById("pristeVejir"), pan = document.getElementById("pristeVejirPanel"), box = document.getElementById("pristeVejirKapsle");
   const vybrane = new Set(p.zamereni || []);
   box.innerHTML = state.trainingFocus.map((f, i) => `<button type="button" class="pv-kap${vybrane.has(f.key) ? " on" : ""}" data-key="${esc(f.key)}" aria-pressed="${vybrane.has(f.key)}" style="--c:${esc(f.color)};--i:${i}"><i></i>${esc(f.label)}</button>`).join("");
+  box.classList.toggle("hidden", !state.trainingFocus.length);
+  pristeVejirPrioNastav(p);
   wrap.classList.remove("hidden");
   pan.classList.remove("otevreny");
   pan.style.transition = "none";
@@ -16033,7 +16224,7 @@ function pristeVejirOtevri(origin, id) {
   ob.classList.remove("bezi");
   ob.classList.add("on");
   pristeVejirStav = { id, casovac: null };   // odpočet až po prvním výběru (Mek)
-  const prvni = box.querySelector(".pv-kap");
+  const prvni = box.querySelector(".pv-kap") || document.querySelector("#pristeVejirPrio button");
   if (prvni && document.activeElement && document.activeElement.closest && document.activeElement.closest(".pr-kr, #pristeBtn")) prvni.focus({ preventScroll: true });
 }
 function pristeVejirOdpocet(ms) {
@@ -16057,6 +16248,17 @@ function pristeVejirZavri() {
   document.getElementById("pristeVejirObrys").classList.remove("bezi", "on");
 }
 document.getElementById("pristeVejirScrim").addEventListener("click", pristeVejirZavri);
+function pristeVejirPrioNastav(p) {
+  document.querySelectorAll("#pristeVejirPrio [data-prio]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.prio === p.priorita)));
+}
+document.getElementById("pristeVejirPrio").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-prio]");
+  if (!b || !pristeVejirStav) return;
+  const id = pristeVejirStav.id;
+  pristeZmenPrioritu(id, +b.dataset.prio);
+  if (state.priste.polozky[id]) pristeVejirPrioNastav(state.priste.polozky[id]);
+  pristeVejirOdpocet(PRISTE_VEJIR_PO_VYBERU_MS);
+});
 document.getElementById("pristeVejirKapsle").addEventListener("click", (e) => {
   const k = e.target.closest(".pv-kap");
   if (!k || !pristeVejirStav) return;
@@ -24681,7 +24883,8 @@ const HELP_DATA = [
     ]},
     { title: "Lepík Příště", icon: "fa-solid fa-note-sticky", qa: [
       { q: "Kam si zapíšu, čemu se věnovat příště?", a: "Na lepík Příště. Na telefonu ťukni v Trénincích na oranžové kulaté tlačítko vpravo dole (lepík se šipkou), na počítači na tlačítko se stejnou ikonou vedle Deníčku. Vyjede lísteček — napiš, třeba „krytí za blokem“, a dej Enter (nebo ✓). Lísteček odletí na lepík nahoru v Mých trénincích a z tlačítka vyroste panel se zaměřeními: ťukni na jedno nebo víc, nebo jen ťukni jinam. Na lepík jde zapsat i hned po tréninku v kartě „Jak to šlo?“ (pole pod čarou). Lepík vidíš jen ty.", kw: "priste lepik zapsat poznamka co trenovat priste napad plovouci tlacitko" },
-      { q: "Jak lepík Příště ovládám?", a: "Kroužek před položkou má barvu jejího zaměření (víc zaměření = dílky jako koláč, šedý obrys = bez zaměření). Ťuknutím na kroužek otevřeš panel se zaměřeními a zaměření zapneš nebo vypneš. Dokud nic nevybereš, panel počká, až ťukneš jinam; po výběru se sám zavře za 6 s (ubývá jeho oranžový obrys), každý další výběr čas obnoví. Když prst na kroužku nebo na textu položky podržíš, tužka položku přeškrtne a lepík ji odlepí — hláška nabídne Zpět. Dlouhá položka je zkrácená, ťuknutím na text se rozbalí; ťuknutím na celý text ho upravíš (Enter uloží, Esc zruší). Lepík ukazuje tři nejnovější položky, další schová pod „a další…“. Počet položek je na lístečku u „Nový trénink“; v editoru právě založeného tréninku je lepík taky.", kw: "priste lepik krouzek zamereni panel vejir odpocet odskrtnout podrzet smazat upravit zkracene a dalsi pocet" },
+      { q: "Jak lepík Příště ovládám?", a: "Kroužek před položkou má barvu jejího zaměření (víc zaměření = dílky jako koláč, šedý obrys = bez zaměření). Ťuknutím na kroužek otevřeš panel se zaměřeními a zaměření zapneš nebo vypneš. Dokud nic nevybereš, panel počká, až ťukneš jinam; po výběru se sám zavře za 6 s (ubývá jeho oranžový obrys), každý další výběr čas obnoví. Když prst na kroužku nebo na textu položky podržíš, tužka položku přeškrtne a lepík ji odlepí — hláška nabídne Zpět. Dlouhá položka je zkrácená, ťuknutím na text se rozbalí; ťuknutím na celý text ho upravíš (Enter uloží, Esc zruší). Lepík ukazuje tři položky z vrchu, další schová pod „a další…“. Počet položek je na lístečku u „Nový trénink“; v editoru právě založeného tréninku je lepík taky.", kw: "priste lepik krouzek zamereni panel vejir odpocet odskrtnout podrzet smazat upravit zkracene a dalsi pocet" },
+      { q: "Jak nastavím prioritu a pořadí na lepíku Příště?", a: "Každá položka má prioritu vysokou, běžnou nebo nízkou. Vysoká má červený vykřičník a zvýrazňovač a je vždycky nahoře, nízká je napsaná vybledle a je dole; mezi prioritami je čárkovaná čára. Prioritu změníš v panelu, který otevře ťuk na kroužek (řádek Priorita pod zaměřeními), nebo tahem řádku do strany: doprava = vyšší, doleva = nižší. Nová položka je běžná a přijde nahoru mezi běžné. Pořadí uvnitř stejné priority změníš tak, že chytíš tečky vpravo na řádku a táhneš nahoru nebo dolů; na hranici jiné priority se položka zarazí (do jiné priority ji dostaneš změnou priority). Na počítači jde i klávesnicí: tabulátorem na tečky a šipkami nahoru a dolů. Skryté položky nejdřív rozbal přes „a další…“. Uvnitř otevřeného zaměření jsou nahoře položky s tím zaměřením, každá část seřazená podle priority.", kw: "priste lepik priorita poradi dulezite vykricnik zvyraznovac nizka vysoka presunout pretahnout serazeni uchyt tecky tah do strany" },
       { q: "Jaký je rozdíl mezi Příště a Doladit?", a: "Doladit patří jednomu tréninku — co u něj příště udělat jinak (je v editoru toho tréninku a v Deníčku u zápisu). Příště je obecný seznam, čemu se věnovat na dalších trénincích, bez ohledu na to, který trénink zrovna skládáš — je nahoře v Mých trénincích. Uvnitř otevřeného zaměření jsou nahoře položky s tím zaměřením.", kw: "priste doladit rozdil lepik vzkaz" },
     ]},
     { title: "Vytváření tréninku", icon: "fa-solid fa-clipboard-list", qa: [
