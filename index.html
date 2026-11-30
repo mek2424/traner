@@ -16090,7 +16090,7 @@ function pristeLepikNapoj(el, kde) {
     // Kolo 58: prst jede do strany → tah řádku (priorita), ne podržení ani posouvání.
     if (pristeDrzeni && !pristeDrzeni.hotovo) {
       const dx = e.clientX - pristeDrzeni.x, dy = e.clientY - pristeDrzeni.y;
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) && !el.querySelector("textarea")) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) && !el.querySelector("textarea")) {   // dřív než zrušení posunem (10 px)
         const radek = pristeDrzeni.radek, x0 = pristeDrzeni.x;
         pristeDrzeniZrus();
         pristeKlikIgnoruj = true;
