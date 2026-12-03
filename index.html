@@ -1375,6 +1375,37 @@ div.tx-mini-foto,span.tx-mini-foto{position:relative;display:block;background-si
 /* Okna, která mají domov jinde (panel složek, editor tréninku) a běžně z-index 50, dostanou
    tuhle třídu jen na dobu, co jsou otevřená ze Správy — viz openAboveSprava(). */
 .modal-backdrop.above-sprava{z-index:70;}
+/* Kolo 59: Podobná cvičení (jen admin) — měření, jak dobře text a náhled najdou duplicitu. */
+#podobnaModalBackdrop{z-index:60;}
+.pc-vyber{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--ink-soft);}
+.pc-vyber select{font:600 14px var(--font-body);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%;}
+.pc-skore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+.pc-sk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;}
+.pc-sk b{display:block;font:700 21px var(--font-body);font-variant-numeric:tabular-nums;color:var(--ink);}
+.pc-sk span{display:block;font-size:11.5px;color:var(--ink-soft);line-height:1.3;}
+.pc-sk.t b{color:#2F6FB0;} .pc-sk.n b{color:#B5651D;}
+body.dark-mode .pc-sk.t b{color:#7FB2E8;} body.dark-mode .pc-sk.n b{color:#F0A866;}
+.pc-dup{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;}
+.pc-dup.hotovo{opacity:.62;}
+.pc-radek{display:flex;gap:10px;align-items:center;min-width:0;}
+.pc-nah{width:72px;height:40px;border-radius:6px;flex:none;object-fit:cover;background:var(--line);overflow:hidden;}
+.pc-tx{flex:1;min-width:0;}
+.pc-tx b{display:block;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere;}
+.pc-tx small{font-size:12px;color:var(--ink-soft);}
+.pc-kand{margin-top:8px;display:flex;flex-direction:column;gap:6px;padding-left:12px;border-left:3px solid var(--line);}
+.pc-k{display:flex;gap:10px;align-items:center;padding:6px;border-radius:8px;}
+.pc-k.ano{background:color-mix(in srgb,var(--court) 16%,transparent);}
+.pc-zn{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
+.pc-zn i{font:700 11.5px var(--font-body);font-style:normal;border-radius:999px;padding:1px 7px;white-space:nowrap;}
+.pc-zn .t{background:color-mix(in srgb,#2F6FB0 16%,transparent);color:#2F6FB0;}
+.pc-zn .n{background:color-mix(in srgb,#B5651D 16%,transparent);color:#B5651D;}
+body.dark-mode .pc-zn .t{color:#7FB2E8;} body.dark-mode .pc-zn .n{color:#F0A866;}
+.pc-zn .nic{color:var(--ink-faint);}
+.pc-ok{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);font-size:16px;cursor:pointer;}
+.pc-k.ano .pc-ok{background:var(--court);border-color:var(--court);color:#fff;}
+.pc-nic{margin:6px 0 0 12px;font:600 13px var(--font-body);border:0;background:transparent;color:var(--ink-soft);cursor:pointer;padding:6px 0;}
+.pc-nic[aria-pressed="true"]{color:var(--chalk);}
+.pc-prazdno{color:var(--ink-soft);font-size:14px;margin:8px 0;}
 #exerciseInfoModalBackdrop{z-index:210;}
 /* Výška schválně v PROCENTECH, ne ve vh: v záložním CSS otočení (tm-forced-landscape) je celý
    tréninkový režim otočený transformem, takže vh míří na fyzicky neotočenou obrazovku — okno
@@ -3399,6 +3430,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       <button type="button" class="admin-row" id="spravaTagsBtn"><i class="fa-solid fa-code-merge"></i><span class="admin-row-label">Sloučit štítky a vybavení</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="spravaEquipReqBtn"><i class="fa-solid fa-toolbox"></i><span class="admin-row-label">Nutné vybavení pro navrhování</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="spravaPartsBtn"><i class="fa-solid fa-sliders"></i><span class="admin-row-label">Části tréninku</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
+      <button type="button" class="admin-row" id="spravaPodobnaBtn"><i class="fa-solid fa-clone"></i><span class="admin-row-label">Podobná cvičení</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="openBulkImportBtn"><i class="fa-solid fa-table-list"></i><span class="admin-row-label">Hromadná úprava videí (import)</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row hidden" id="stareNahledyBtn"><i class="fa-solid fa-truck-ramp-box" id="stareNahledyIkona"></i><span class="admin-row-label"><span id="stareNahledyNazev">Přestěhovat staré náhledy</span><span class="admin-row-sub" id="stareNahledyStav"></span></span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
     </div>
@@ -3410,6 +3442,24 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       <button type="button" class="admin-row" id="openRestoreBtn"><i class="fa-solid fa-clock-rotate-left"></i><span class="admin-row-label">Obnovit ze zálohy<span class="admin-row-sub">Porovná zálohu s dneškem, vrátí se jen to, co vybereš</span></span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="openAutoBackupBtn"><i class="fa-solid fa-folder-open"></i><span class="admin-row-label">Automatická záloha<span class="admin-row-sub" id="autoBackupStatus"></span></span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
     </div>
+  </div>
+</div>
+
+<!-- ===================== PODOBNÁ CVIČENÍ (kolo 59, jen admin, otevírá se ze Správy) ===================== -->
+<div id="podobnaModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 style="font-size:22px;">Podobná cvičení</h2>
+      <button class="btn btn-icon btn-ghost" id="closePodobnaModalBtn" aria-label="Zavřít"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="pc-vyber"><label for="podobnaSlozka">Porovnat složku</label> <select id="podobnaSlozka"></select> <span id="podobnaStav"></span></div>
+    <div class="pc-skore">
+      <div class="pc-sk t"><b id="podobnaSkT">–</b><span>text na 1. místě</span></div>
+      <div class="pc-sk n"><b id="podobnaSkN">–</b><span>náhled na 1. místě</span></div>
+      <div class="pc-sk"><b id="podobnaSkX">–</b><span>náhledy nešly přečíst</span></div>
+    </div>
+    <div id="podobnaSeznam"></div>
+    <button type="button" class="btn btn-block" id="podobnaKopirovat"><i class="fa-regular fa-copy"></i> Kopírovat výsledek</button>
   </div>
 </div>
 
@@ -4435,7 +4485,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-11-30 21:50";
+const APP_VERSION = "2026-12-03 15:30";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -21953,6 +22003,218 @@ function openSpravaModal() {
   resetModalScroll(spravaModalBackdrop);
 }
 document.getElementById("openSpravaBtn").addEventListener("click", openSpravaModal);
+
+/* =========================================================
+   PODOBNÁ CVIČENÍ (kolo 59, Mek 3. 12. 2026) — jen admin, ze Správy
+   Měření: trenéři nahrávají stejná cvičení z jiných zdrojů (jiný odkaz, takže je kontrola
+   duplicity podle ID videa nechytí). Mek je odkládá do skryté složky (Duplicity). Ke každému
+   cvičení z vybrané složky okno ukáže nejpodobnější cvičení z ostatní knihovny podle textu
+   (název, štítky, krátký popis) a podle náhledu (otisk obrázku dHash 64 bitů). Mek ťukne,
+   které je to správné (nebo „Nic z toho“), a nahoře vidí, jak často měla která metoda správné
+   cvičení na 1. místě. Podle toho se rozhodne, jak hlídat duplicity při přidávání.
+   Odpovědi jen v tomhle prohlížeči (localStorage), do Firestore nic nepíše. Obsah videí
+   aplikace nevidí — porovnává jen to, co o cvičení ví.
+   ========================================================= */
+const PODOBNA_KLIC = "trener_podobna_odpovedi";
+const PODOBNA_TOP = 3;
+const PODOBNA_PLATFORMY = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", drive: "Disk", file: "Video", tabulka: "Tabulka", text: "Text" };
+let podobnaOtisky = new Map();      // id → 64bitový otisk náhledu (BigInt) | null = nešel přečíst
+let podobnaVypocet = 0;             // číslo běhu — starý výpočet po přepnutí složky skončí
+/** Bez diakritiky, malými písmeny, jen písmena a číslice oddělené mezerou. */
+function podobnaNorm(t) {
+  return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function podobnaTrojice(t) {
+  const n = " " + podobnaNorm(t) + " ", m = new Set();
+  for (let i = 0; i + 3 <= n.length; i++) m.add(n.slice(i, i + 3));
+  return m;
+}
+function podobnaJaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let p = 0;
+  for (const x of a) if (b.has(x)) p++;
+  return p / (a.size + b.size - p);
+}
+function podobnaSlova(t) { return new Set(podobnaNorm(t).split(" ").filter(w => w.length > 2)); }
+/** Textový profil cvičení (spočítaný jednou na otevření okna). */
+function podobnaProfil(it) {
+  return { naz: podobnaTrojice(it.title), stit: new Set((it.tags || []).map(podobnaNorm)), pop: podobnaSlova(it.shortDesc) };
+}
+/** Podobnost textu 0–1: název váží nejvíc, pak štítky a krátký popis. */
+function podobnaText(a, b) {
+  return 0.6 * podobnaJaccard(a.naz, b.naz) + 0.25 * podobnaJaccard(a.stit, b.stit) + 0.15 * podobnaJaccard(a.pop, b.pop);
+}
+/** Otisk náhledu dHash: 9×8 šedých bodů, bit = jestli je bod světlejší než soused vpravo.
+    null, když obrázek nejde načíst nebo ho prohlížeč nesmí přečíst (cizí server bez CORS). */
+function podobnaOtisk(url) {
+  return new Promise((hotovo) => {
+    if (!url) { hotovo(null); return; }
+    const img = new Image();
+    if (!url.startsWith("data:")) img.crossOrigin = "anonymous";
+    const casovac = setTimeout(() => { img.src = ""; hotovo(null); }, 8000);
+    img.onerror = () => { clearTimeout(casovac); hotovo(null); };
+    img.onload = () => {
+      clearTimeout(casovac);
+      try {
+        const c = document.createElement("canvas");
+        c.width = 9; c.height = 8;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.drawImage(img, 0, 0, 9, 8);
+        const d = x.getImageData(0, 0, 9, 8).data;
+        let h = 0n;
+        for (let r = 0; r < 8; r++) for (let s = 0; s < 8; s++) {
+          const i = (r * 9 + s) * 4, j = i + 4;
+          const a = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114, b = d[j] * 0.299 + d[j + 1] * 0.587 + d[j + 2] * 0.114;
+          h = (h << 1n) | (a > b ? 1n : 0n);
+        }
+        hotovo(h);
+      } catch (e) { hotovo(null); }   // „tainted canvas“: náhled z cizího serveru
+    };
+    img.src = url;
+  });
+}
+function podobnaNahled(a, b) {
+  let x = a ^ b, n = 0;
+  while (x) { n += Number(x & 1n); x >>= 1n; }
+  return 1 - n / 64;
+}
+function podobnaOdpovedi() {
+  try { return JSON.parse(localStorage.getItem(PODOBNA_KLIC) || "{}") || {}; } catch (e) { return {}; }
+}
+function podobnaUlozOdpovedi(o) { try { localStorage.setItem(PODOBNA_KLIC, JSON.stringify(o)); } catch (e) {} }
+/** Cvičení, která se porovnávají: ne v koši, ne cizí koncepty. */
+function podobnaPolozky() {
+  return Object.entries(state.library).filter(([, it]) => it && !it.deletedAt && !konceptSkryty(it)).map(([id, it]) => Object.assign({}, it, { id }));
+}
+let podobnaData = null;   // { slozka, dupl: [{ it, kand: [{ it, tp, tr, np, nr }] }] }
+function podobnaSpocitej(slozka) {
+  const vse = podobnaPolozky();
+  const dupl = vse.filter(it => it.folderId === slozka);
+  const ost = vse.filter(it => it.folderId !== slozka);
+  const prof = new Map(vse.map(it => [it.id, podobnaProfil(it)]));
+  return {
+    slozka, pocetOst: ost.length,
+    dupl: dupl.map(d => {
+      const pd = prof.get(d.id), od = podobnaOtisky.get(d.id);
+      const text = ost.map(o => ({ it: o, s: podobnaText(pd, prof.get(o.id)) })).sort((a, b) => b.s - a.s);
+      const tRank = new Map(text.map((x, i) => [x.it.id, i + 1]));
+      let nahl = [], nRank = new Map();
+      if (od !== undefined && od !== null) {
+        nahl = ost.filter(o => podobnaOtisky.get(o.id) != null).map(o => ({ it: o, s: podobnaNahled(od, podobnaOtisky.get(o.id)) })).sort((a, b) => b.s - a.s);
+        nRank = new Map(nahl.map((x, i) => [x.it.id, i + 1]));
+      }
+      const tS = new Map(text.map(x => [x.it.id, x.s])), nS = new Map(nahl.map(x => [x.it.id, x.s]));
+      const ids = [];
+      for (const x of text.slice(0, PODOBNA_TOP).concat(nahl.slice(0, PODOBNA_TOP))) if (!ids.includes(x.it.id)) ids.push(x.it.id);
+      const kand = ids.map(id => ({ it: ost.find(o => o.id === id), tr: tRank.get(id), tp: tS.get(id), nr: nRank.get(id), np: nS.get(id) }));
+      kand.sort((a, b) => Math.min(a.tr || 99, a.nr || 99) - Math.min(b.tr || 99, b.nr || 99));
+      return { it: d, kand, tRank, nRank };
+    })
+  };
+}
+function podobnaProc(x) { return Math.round(x * 100) + " %"; }
+function podobnaRadekHtml(it) {
+  return `${malyNahledHtml(it, "pc-nah")}<div class="pc-tx"><b>${esc(nazevVidea(it))}</b><small>${esc(PODOBNA_PLATFORMY[it.platform] || (jeTextove(it) ? "Text" : "Odkaz"))}${getFolder(it.folderId) ? " · " + esc(getFolder(it.folderId).label) : ""}</small>`;
+}
+function podobnaVykresli() {
+  const D = podobnaData, box = document.getElementById("podobnaSeznam");
+  if (!D) { box.innerHTML = ""; return; }
+  const odp = podobnaOdpovedi();
+  if (!D.dupl.length) { box.innerHTML = '<p class="pc-prazdno">Ve složce není žádné cvičení.</p>'; }
+  else box.innerHTML = D.dupl.map(d => {
+    const o = odp[d.it.id];
+    const nahlNic = podobnaOtisky.get(d.it.id) === null;
+    return `<div class="pc-dup${o ? " hotovo" : ""}" data-dup="${esc(d.it.id)}"><div class="pc-radek">${podobnaRadekHtml(d.it)}${nahlNic ? '<div class="pc-zn"><i class="nic">náhled nečitelný</i></div>' : ""}</div></div>
+      <div class="pc-kand">${d.kand.map(k => `<div class="pc-k${o === k.it.id ? " ano" : ""}"><div class="pc-radek" style="flex:1">${podobnaRadekHtml(k.it)}
+        <div class="pc-zn">${k.tr <= PODOBNA_TOP ? `<i class="t">text ${k.tr}. · ${podobnaProc(k.tp)}</i>` : ""}${k.nr && k.nr <= PODOBNA_TOP ? `<i class="n">náhled ${k.nr}. · ${podobnaProc(k.np)}</i>` : podobnaOtisky.get(k.it.id) === null ? '<i class="nic">náhled nečitelný</i>' : ""}</div></div></div>
+        <button type="button" class="pc-ok" data-k="${esc(k.it.id)}" aria-pressed="${o === k.it.id}" aria-label="To je ono: ${esc(nazevVidea(k.it))}"><i class="fa-solid fa-check"></i></button></div>`).join("")}</div>
+      <button type="button" class="pc-nic" data-k="nic" aria-pressed="${o === "nic"}">Nic z toho</button></div>`;
+  }).join("");
+  podobnaSkore();
+}
+/** Skóre: z odpovězených (bez „Nic z toho“) kolikrát byla správná odpověď na 1. místě podle textu / náhledu. */
+function podobnaVysledek() {
+  const D = podobnaData, odp = podobnaOdpovedi();
+  const r = { n: 0, nic: 0, t1: 0, t3: 0, n1: 0, n3: 0, nNelze: 0, radky: [] };
+  if (!D) return r;
+  for (const d of D.dupl) {
+    const o = odp[d.it.id];
+    if (!o) continue;
+    if (o === "nic") { r.nic++; r.radky.push(`${d.it.id} → nic`); continue; }
+    r.n++;
+    const tr = d.tRank.get(o), nr = d.nRank.get(o);
+    if (tr === 1) r.t1++;
+    if (tr <= 3) r.t3++;
+    if (nr === 1) r.n1++;
+    if (nr && nr <= 3) r.n3++;
+    if (!nr) r.nNelze++;
+    r.radky.push(`${d.it.id} → ${o} (text ${tr || "–"}., náhled ${nr ? nr + "." : "nečitelný"})`);
+  }
+  return r;
+}
+function podobnaSkore() {
+  const r = podobnaVysledek();
+  document.getElementById("podobnaSkT").textContent = r.n ? `${r.t1}/${r.n}` : "–";
+  document.getElementById("podobnaSkN").textContent = r.n ? `${r.n1}/${r.n}` : "–";
+  const vse = [...podobnaOtisky.values()];
+  document.getElementById("podobnaSkX").textContent = vse.length ? `${vse.filter(x => x === null).length}/${vse.length}` : "–";
+}
+async function podobnaNacti(slozka) {
+  const beh = ++podobnaVypocet;
+  podobnaData = podobnaSpocitej(slozka);
+  podobnaVykresli();
+  const stav = document.getElementById("podobnaStav");
+  const vse = podobnaPolozky().filter(it => !podobnaOtisky.has(it.id));
+  let hotovo = 0;
+  const celkem = vse.length;
+  const fronta = vse.slice();
+  const pracuj = async () => {
+    while (fronta.length && beh === podobnaVypocet) {
+      const it = fronta.shift();
+      podobnaOtisky.set(it.id, await podobnaOtisk(resolveThumbnailUrl(it)));
+      hotovo++;
+      if (beh === podobnaVypocet) stav.textContent = `Náhledy ${hotovo}/${celkem}…`;
+    }
+  };
+  if (celkem) await Promise.all(Array.from({ length: 6 }, pracuj));
+  if (beh !== podobnaVypocet) return;
+  podobnaData = podobnaSpocitej(slozka);
+  stav.textContent = `${podobnaData.dupl.length} ${czPlural(podobnaData.dupl.length, "cvičení", "cvičení", "cvičení")} · porovnáno s ${podobnaData.pocetOst}`;
+  podobnaVykresli();
+}
+function openPodobnaModal() {
+  if (uidCurrent !== ADMIN_UID) return;
+  const sel = document.getElementById("podobnaSlozka");
+  const predchozi = sel.value;
+  sel.innerHTML = state.folders.map(f => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join("");
+  const dupl = state.folders.find(f => podobnaNorm(f.label).startsWith("duplicit"));
+  sel.value = state.folders.some(f => f.key === predchozi) ? predchozi : dupl ? dupl.key : (state.folders[0] || {}).key || "";
+  const bd = document.getElementById("podobnaModalBackdrop");
+  bd.classList.remove("hidden");
+  resetModalScroll(bd);
+  podobnaNacti(sel.value);
+}
+document.getElementById("spravaPodobnaBtn").addEventListener("click", openPodobnaModal);
+document.getElementById("closePodobnaModalBtn").addEventListener("click", () => { podobnaVypocet++; document.getElementById("podobnaModalBackdrop").classList.add("hidden"); });
+document.getElementById("podobnaSlozka").addEventListener("change", (e) => podobnaNacti(e.target.value));
+document.getElementById("podobnaSeznam").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"), dup = e.target.closest("[data-dup]");
+  if (!b || !dup) return;
+  const odp = podobnaOdpovedi(), id = dup.dataset.dup;
+  if (odp[id] === b.dataset.k) delete odp[id]; else odp[id] = b.dataset.k;
+  podobnaUlozOdpovedi(odp);
+  podobnaVykresli();
+});
+document.getElementById("podobnaKopirovat").addEventListener("click", async () => {
+  const r = podobnaVysledek(), vse = [...podobnaOtisky.values()];
+  const f = getFolder(podobnaData && podobnaData.slozka);
+  const t = [`Podobná cvičení — složka ${f ? f.label : "?"}: ${r.n + r.nic} odpovědí (${r.nic}× nic z toho)`,
+    `Text: na 1. místě ${r.t1}/${r.n}, do 3. místa ${r.t3}/${r.n}`,
+    `Náhled: na 1. místě ${r.n1}/${r.n}, do 3. místa ${r.n3}/${r.n}, nečitelný u správné dvojice ${r.nNelze}×`,
+    `Nečitelné náhledy v knihovně: ${vse.filter(x => x === null).length}/${vse.length}`, ""].concat(r.radky).join("\n");
+  try { await navigator.clipboard.writeText(t); toast("Výsledek zkopírovaný.", 2200, "ok"); }
+  catch (e) { toast("Kopírování se nepovedlo.", 3000, "warn"); }
+});
 document.getElementById("closeSpravaModalBtn").addEventListener("click", () => spravaModalBackdrop.classList.add("hidden"));
 
 /** Okna s domovem jinde (panel složek, editor tréninku) mají z-index 50 a otevřená ze Správy
@@ -25155,6 +25417,7 @@ document.getElementById("helpSearchInput").addEventListener("input", (e) => rend
     spravaModalBackdrop: "closeSpravaModalBtn",
     membersModalBackdrop: "closeMembersModalBtn",
     videoReportsModalBackdrop: "closeVideoReportsModalBtn",
+    podobnaModalBackdrop: "closePodobnaModalBtn",
     restoreModalBackdrop: "closeRestoreModalBtn",
     autoBackupModalBackdrop: "closeAutoBackupModalBtn",
     reportVideoModalBackdrop: "reportVideoCancelBtn",
