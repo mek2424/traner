@@ -2305,7 +2305,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
 .uk-prazdno{grid-column:1/-1;font-size:13px;color:var(--ink-faint);margin:4px 0;}
 #linkForm.je-ukazka .jen-cviceni,#detailModalBackdrop.je-ukazka .jen-cviceni{display:none !important;}
 #linkForm.je-ukazka .two-col,#detailModalBackdrop.je-ukazka .two-col{grid-template-columns:1fr;}
-/* Tipy pro trenéry (kolo 60): jako ukázka, ale popis zůstává (nepovinný). */
+/* Tipy pro trenéry (kolo 61): jako ukázka, ale popis zůstává (nepovinný). */
 #linkForm.je-tip .ne-tip,#detailModalBackdrop.je-tip .ne-tip{display:none !important;}
 #linkForm.je-tip .two-col,#detailModalBackdrop.je-tip .two-col{grid-template-columns:1fr;}
 .seq-group-video-fields{display:none;flex-direction:column;gap:5px;flex:1 1 100%;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);}
@@ -8076,7 +8076,7 @@ function updateFolderHiddenHint() {
   document.getElementById("linkFolderHiddenHint").classList.toggle("hidden", !(f && f.hiddenFromMain));
   // Ukázky pro hráčky (kolo 18): jen název, složka, štítky, hodnocení (+ odkaz, náhled, tvar, čas).
   document.getElementById("linkForm").classList.toggle("je-ukazka", jeUkazkovaSlozka(f));
-  // Tipy pro trenéry (kolo 60): bez části tréninku, vybavení a obtížnosti; popis nepovinný.
+  // Tipy pro trenéry (kolo 61): bez části tréninku, vybavení a obtížnosti; popis nepovinný.
   document.getElementById("linkForm").classList.toggle("je-tip", jeTipovaSlozka(f));
 }
 document.getElementById("linkFolder").addEventListener("change", updateFolderHiddenHint);
@@ -9841,7 +9841,7 @@ function renderDetailChips(item) {
   if (jeKoncept(item)) chips.push(`<span class="chip chip-koncept"><i class="fa-regular fa-pen-to-square"></i> Koncept</span>`);
   if (detailFolder) chips.push(`<span class="chip chip-folder" style="border-color:${esc(detailFolder.color)};color:${esc(detailFolder.color)};">${esc(detailFolder.label)}</span>`);
   stitkyPolozky(item).forEach(t => chips.push(`<span class="chip chip-tag${jeTextTag(t) ? " chip-texttag" : ""}">${jeTextTag(t) ? `<i class="${TEXT_ODZNAK_IKONA}"></i> ` : ""}${esc(t)}</span>`));
-  const ukazkaChips = jeVUkazkach(item) || jeVTipech(item);   // kolo 18: ukázka bez vybavení a obtížnosti (kolo 60: i tip)
+  const ukazkaChips = jeVUkazkach(item) || jeVTipech(item);   // kolo 18: ukázka bez vybavení a obtížnosti (kolo 61: i tip)
   if (!ukazkaChips) (item.equipment || []).forEach(t => chips.push(`<span class="chip chip-equip"><i class="fa-solid fa-wrench"></i> ${esc(t)}</span>`));
   const dAvg = avgOf(item.difficulties), rAvg = avgOf(item.ratings);
   if (!ukazkaChips) chips.push(`<span class="chip chip-rating">Obtížnost ${dAvg.count ? renderDiffBarsHtml(dAvg.avg, "lg") : "—"}${dAvg.count > 1 ? ` (${dAvg.count}×)` : ""}</span>`);
@@ -9914,7 +9914,7 @@ function vycetCesky(arr) { return arr.length < 2 ? (arr[0] || "") : arr.slice(0,
 /** Co chybí na HOTOVÉ video (kolo 20): název, popis, štítky, vybavení. Ukázka popis ani vybavení
     nemá. Obrázek se hlídá zvlášť (jen u videa, a hotové video bez něj být smí). */
 function chybiNaHotove() {
-  const ukazka = linkForm.classList.contains("je-ukazka") || linkForm.classList.contains("je-tip");   // kolo 60: tip jako ukázka
+  const ukazka = linkForm.classList.contains("je-ukazka") || linkForm.classList.contains("je-tip");   // kolo 61: tip jako ukázka
   const chybi = [];
   if (!document.getElementById("linkTitle").value.trim()) chybi.push("title");
   if (!ukazka && !(document.getElementById("linkLongDesc").textContent || "").trim()) chybi.push("desc");
@@ -11099,7 +11099,7 @@ function openDetailModal(id) {
   // Ukázky pro hráčky (kolo 18): bez vybavení, obtížnosti, popisu a „Přidat do tréninku“.
   const jeUkazkaKarta = jeVUkazkach(item);
   detailModalBackdrop.classList.toggle("je-ukazka", jeUkazkaKarta);
-  // Tipy pro trenéry (kolo 60): bez obtížnosti a „Přidat do tréninku“, popis zůstává.
+  // Tipy pro trenéry (kolo 61): bez obtížnosti a „Přidat do tréninku“, popis zůstává.
   const jeTipKarta = jeVTipech(item);
   detailModalBackdrop.classList.toggle("je-tip", jeTipKarta);
   document.getElementById("detailMyRatingLabel").textContent = (jeUkazkaKarta || jeTipKarta) ? "Tvoje hodnocení" : "Tvoje obtížnost a hodnocení";
@@ -19677,7 +19677,7 @@ function renderPickerList() {
       if (it.deletedAt) return false; // položky v koši nejdou vybrat do tréninku
       if (konceptSkryty(it)) return false; // cizí koncept (kolo 20)
       if (jeVUkazkach(it)) return false; // ukázky pro hráčky se připojují ke cvičení, samostatně ne (kolo 18)
-      if (jeVTipech(it)) return false;   // tipy pro trenéry do tréninku nejdou (kolo 60)
+      if (jeVTipech(it)) return false;   // tipy pro trenéry do tréninku nejdou (kolo 61)
       if (folder && it.folderId !== folder) return false;
       if (!folder && !q) {
         const itFolder = getFolder(it.folderId);
@@ -20101,7 +20101,7 @@ function ukazkyZapisPodleNazvu() {
   if (state.folders.some(x => x && typeof x.ukazky === "boolean")) return;
   state.folders.forEach(x => { if (jeUkazkovaSlozka(x)) x.ukazky = true; });
 }
-/* TIPY PRO TRENÉRY (kolo 60, Mek 7. 12.): složka se zaškrtnutým „Tipy pro trenéry“ (pole tipy). Videa v ní
+/* TIPY PRO TRENÉRY (kolo 61, Mek 7. 12.): složka se zaškrtnutým „Tipy pro trenéry“ (pole tipy). Videa v ní
    nemají část tréninku, vybavení ani obtížnost, popis je nepovinný a do tréninku nejdou. Na rozdíl
    od ukázek se nepřipojují ke cvičení a popis mají. Zapíná se jen ručně, ne podle názvu. */
 function jeTipovaSlozka(f) { return !!f && f.tipy === true; }
@@ -24681,7 +24681,7 @@ function renderFoldersManageList() {
       else if (field === "noSuggest") { if (inp.checked) delete f.noSuggest; else f.noSuggest = true; }
       // Ukázky (kolo 18): poprvé se nejdřív zapíše stav podle názvu, pak už platí jen zaškrtávátko.
       else if (field === "ukazky") { ukazkyZapisPodleNazvu(); f.ukazky = inp.checked; if (inp.checked && f.tipy) { delete f.tipy; row.querySelector("[data-field=tipy]").checked = false; } }
-      // Tipy pro trenéry (kolo 60): buď ukázky, nebo tipy — zapnutím jednoho se druhé vypne.
+      // Tipy pro trenéry (kolo 61): buď ukázky, nebo tipy — zapnutím jednoho se druhé vypne.
       else if (field === "tipy") { if (inp.checked) { f.tipy = true; if (jeUkazkovaSlozka(f)) { ukazkyZapisPodleNazvu(); f.ukazky = false; row.querySelector("[data-field=ukazky]").checked = false; } } else delete f.tipy; }
       else f[field] = field === "label" ? (inp.value.trim() || f.label) : inp.value;
       scheduleSave();
