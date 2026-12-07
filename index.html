@@ -2305,6 +2305,9 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
 .uk-prazdno{grid-column:1/-1;font-size:13px;color:var(--ink-faint);margin:4px 0;}
 #linkForm.je-ukazka .jen-cviceni,#detailModalBackdrop.je-ukazka .jen-cviceni{display:none !important;}
 #linkForm.je-ukazka .two-col,#detailModalBackdrop.je-ukazka .two-col{grid-template-columns:1fr;}
+/* Tipy pro trenéry (kolo 60): jako ukázka, ale popis zůstává (nepovinný). */
+#linkForm.je-tip .ne-tip,#detailModalBackdrop.je-tip .ne-tip{display:none !important;}
+#linkForm.je-tip .two-col,#detailModalBackdrop.je-tip .two-col{grid-template-columns:1fr;}
 .seq-group-video-fields{display:none;flex-direction:column;gap:5px;flex:1 1 100%;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);}
 .seq-group-video-fields.open{display:flex;}
 
@@ -3005,7 +3008,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
         <select id="linkFolder"></select>
         <div class="folder-hidden-hint hidden" id="linkFolderHiddenHint"><i class="fa-solid fa-eye-slash"></i><span>Skrytá složka: v hlavním seznamu se video neukáže.</span></div>
       </div>
-      <div class="field jen-cviceni">
+      <div class="field jen-cviceni ne-tip">
         <label for="linkDefaultPart">Výchozí část tréninku</label>
         <select id="linkDefaultPart"></select>
       </div>
@@ -3016,7 +3019,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
         </div>
         <div class="autocomplete-list hidden" id="tagAutocomplete"></div>
       </div>
-      <div class="field jen-cviceni" style="position:relative;">
+      <div class="field jen-cviceni ne-tip" style="position:relative;">
         <label>Vybavení</label>
         <div class="tag-input-wrap" id="equipWrap">
           <input type="text" id="equipInput" placeholder="napiš a Enter…" autocomplete="off">
@@ -3024,7 +3027,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
         <div class="autocomplete-list hidden" id="equipAutocomplete"></div>
       </div>
       <div class="two-col">
-        <div class="field jen-cviceni">
+        <div class="field jen-cviceni ne-tip">
           <label>Moje obtížnost</label>
           <div class="diff-picker" id="diffPicker">
             <button type="button" data-val="1" aria-label="Obtížnost 1 z 5" title="1"></button>
@@ -3102,7 +3105,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
     <div class="detail-row" id="detailMyRatingRow">
       <div class="detail-label" id="detailMyRatingLabel">Tvoje obtížnost a hodnocení</div>
       <div class="two-col" style="margin-top:6px;">
-        <div class="field jen-cviceni" style="margin-bottom:0;">
+        <div class="field jen-cviceni ne-tip" style="margin-bottom:0;">
           <div class="diff-picker" id="detailDiffPicker">
             <button type="button" data-val="1" aria-label="Obtížnost 1 z 5" title="1"></button>
             <button type="button" data-val="2" aria-label="Obtížnost 2 z 5" title="2"></button>
@@ -3133,7 +3136,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
     <div class="modal-actions">
       <button class="btn btn-primary" id="editFromDetailBtn"><i class="fa-solid fa-pen"></i> Upravit</button>
     </div>
-    <div class="modal-actions jen-cviceni" style="margin-top:8px;">
+    <div class="modal-actions jen-cviceni ne-tip" style="margin-top:8px;">
       <button class="btn" id="addToTrainingFromDetailBtn"><i class="fa-solid fa-list-check"></i> Přidat do tréninku</button>
     </div>
     <div class="comments-card" id="detailCommentsSection">
@@ -4485,7 +4488,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-12-07 11:14";
+const APP_VERSION = "2026-12-07 11:50";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -8073,6 +8076,8 @@ function updateFolderHiddenHint() {
   document.getElementById("linkFolderHiddenHint").classList.toggle("hidden", !(f && f.hiddenFromMain));
   // Ukázky pro hráčky (kolo 18): jen název, složka, štítky, hodnocení (+ odkaz, náhled, tvar, čas).
   document.getElementById("linkForm").classList.toggle("je-ukazka", jeUkazkovaSlozka(f));
+  // Tipy pro trenéry (kolo 60): bez části tréninku, vybavení a obtížnosti; popis nepovinný.
+  document.getElementById("linkForm").classList.toggle("je-tip", jeTipovaSlozka(f));
 }
 document.getElementById("linkFolder").addEventListener("change", updateFolderHiddenHint);
 
@@ -8310,7 +8315,7 @@ function renderLibrary() {
         <div class="card-title${item.title ? "" : " bez-nazvu"}">${item.title ? esc(item.title) : "Bez názvu"}</div>
         ${folder ? `<div class="card-folder" style="color:${esc(folder.color)}">${esc(folder.label)}</div>` : ""}
         <div class="card-meta">
-          ${jeVUkazkach(item) ? "" : renderDiffBarsHtml(diffRounded)}
+          ${(jeVUkazkach(item) || jeVTipech(item)) ? "" : renderDiffBarsHtml(diffRounded)}
           ${r.count ? `<span class="stars">${renderStarsHtml(r.avg)}</span><span style="color:var(--ink-faint);">(${r.count})</span>` : ""}
           ${usageCounts[item.id] ? `<span class="card-meta-usage" title="Kolikrát se objevuje v tréninku">v tréninku ${usageCounts[item.id]}×</span>` : ""}
         </div>
@@ -8677,7 +8682,7 @@ function openCardContextMenu(itemId, anchorBtn) {
   const menu = document.createElement("div");
   menu.className = "card-context-menu";
   // Ukázka pro hráčky (kolo 18) se do tréninku samostatně nepřidává — připojuje se ke cvičení.
-  const pridatDoTreninku = jeVUkazkach(item) ? "" : `<button type="button" data-act="add-to-training"><i class="fa-solid fa-list-check"></i> Přidat do tréninku</button>`;
+  const pridatDoTreninku = (jeVUkazkach(item) || jeVTipech(item)) ? "" : `<button type="button" data-act="add-to-training"><i class="fa-solid fa-list-check"></i> Přidat do tréninku</button>`;
   // Kolo 51: cvičení z Trenérovy tabulky jde otevřít v Tabulce jako upravitelná kopie (jen s odkazem z Tabulky)
   const upravitVTabulce = item.platform === "tabulka" && jeOdkazTabulky(item.url) ? `<button type="button" data-act="tabulka"><i class="fa-solid fa-pen-ruler"></i> Upravit v Tabulce</button>` : "";
   // Kolo 60: převod na koncept a zpět (jen autor a admin; ukázku na koncept převést nejde)
@@ -9836,7 +9841,7 @@ function renderDetailChips(item) {
   if (jeKoncept(item)) chips.push(`<span class="chip chip-koncept"><i class="fa-regular fa-pen-to-square"></i> Koncept</span>`);
   if (detailFolder) chips.push(`<span class="chip chip-folder" style="border-color:${esc(detailFolder.color)};color:${esc(detailFolder.color)};">${esc(detailFolder.label)}</span>`);
   stitkyPolozky(item).forEach(t => chips.push(`<span class="chip chip-tag${jeTextTag(t) ? " chip-texttag" : ""}">${jeTextTag(t) ? `<i class="${TEXT_ODZNAK_IKONA}"></i> ` : ""}${esc(t)}</span>`));
-  const ukazkaChips = jeVUkazkach(item);   // kolo 18: ukázka bez vybavení a obtížnosti
+  const ukazkaChips = jeVUkazkach(item) || jeVTipech(item);   // kolo 18: ukázka bez vybavení a obtížnosti (kolo 60: i tip)
   if (!ukazkaChips) (item.equipment || []).forEach(t => chips.push(`<span class="chip chip-equip"><i class="fa-solid fa-wrench"></i> ${esc(t)}</span>`));
   const dAvg = avgOf(item.difficulties), rAvg = avgOf(item.ratings);
   if (!ukazkaChips) chips.push(`<span class="chip chip-rating">Obtížnost ${dAvg.count ? renderDiffBarsHtml(dAvg.avg, "lg") : "—"}${dAvg.count > 1 ? ` (${dAvg.count}×)` : ""}</span>`);
@@ -9889,7 +9894,8 @@ function missingRequiredLinkFields() {
   if (linkModalMode === "tip" || !isEditor()) return bezNazvu;
   const missing = [...bezNazvu];
   if (!formTags.length) missing.push("tags");
-  if (!formEquip.length && !jeUkazkovaSlozka(getFolder(document.getElementById("linkFolder").value))) missing.push("equip");
+  const slozkaFormu = getFolder(document.getElementById("linkFolder").value);
+  if (!formEquip.length && !jeUkazkovaSlozka(slozkaFormu) && !jeTipovaSlozka(slozkaFormu)) missing.push("equip");
   return missing;
 }
 function showMissingRequiredLinkFields(missing) {
@@ -9908,7 +9914,7 @@ function vycetCesky(arr) { return arr.length < 2 ? (arr[0] || "") : arr.slice(0,
 /** Co chybí na HOTOVÉ video (kolo 20): název, popis, štítky, vybavení. Ukázka popis ani vybavení
     nemá. Obrázek se hlídá zvlášť (jen u videa, a hotové video bez něj být smí). */
 function chybiNaHotove() {
-  const ukazka = linkForm.classList.contains("je-ukazka");
+  const ukazka = linkForm.classList.contains("je-ukazka") || linkForm.classList.contains("je-tip");   // kolo 60: tip jako ukázka
   const chybi = [];
   if (!document.getElementById("linkTitle").value.trim()) chybi.push("title");
   if (!ukazka && !(document.getElementById("linkLongDesc").textContent || "").trim()) chybi.push("desc");
@@ -9984,7 +9990,7 @@ linkForm.addEventListener("submit", async (e) => {
   // krátký text jde vždycky, appka jen nechce, aby odbytá věta typu "trochu těžší" prošla bez
   // povšimnutí. Kontrola PŘED zámkem/spinnerem, ať se dá bez vedlejších efektů vrátit k psaní.
   const descPlainText = (document.getElementById("linkLongDesc").textContent || "").trim();
-  if (descPlainText.length > 0 && descPlainText.length < DESC_NUDGE_MIN_LENGTH && !linkForm.classList.contains("je-ukazka")) {
+  if (descPlainText.length > 0 && descPlainText.length < DESC_NUDGE_MIN_LENGTH && !linkForm.classList.contains("je-ukazka") && !linkForm.classList.contains("je-tip")) {
     const wantsToEditMore = await confirmDialog(
       `Napsal jsi jen pár slov ("${descPlainText}") — nešlo by to rozepsat trochu víc? Třeba takhle:\n\n${pickRandomExampleDesc()}`,
       { title: "Popis je dost krátký", confirmLabel: "Chci to doplnit", cancelLabel: "Uložit i tak" }
@@ -10303,7 +10309,7 @@ function popisCviceniText(item) {
 /** Co cvičení chybí na hotové — totéž co chybiNaHotove() ve formuláři, jen nad uloženými daty.
     Převedené hotové cvičení popis mít nemusí (stará videa ho často nemají). */
 function chybiNaHotoveCviceni(item) {
-  const ukazka = jeVUkazkach(item);
+  const ukazka = jeVUkazkach(item) || jeVTipech(item);
   const chybi = [];
   if (!String(item.title || "").trim()) chybi.push("title");
   if (!ukazka && !jePrevedenyKoncept(item) && !popisCviceniText(item)) chybi.push("desc");
@@ -11093,7 +11099,10 @@ function openDetailModal(id) {
   // Ukázky pro hráčky (kolo 18): bez vybavení, obtížnosti, popisu a „Přidat do tréninku“.
   const jeUkazkaKarta = jeVUkazkach(item);
   detailModalBackdrop.classList.toggle("je-ukazka", jeUkazkaKarta);
-  document.getElementById("detailMyRatingLabel").textContent = jeUkazkaKarta ? "Tvoje hodnocení" : "Tvoje obtížnost a hodnocení";
+  // Tipy pro trenéry (kolo 60): bez obtížnosti a „Přidat do tréninku“, popis zůstává.
+  const jeTipKarta = jeVTipech(item);
+  detailModalBackdrop.classList.toggle("je-tip", jeTipKarta);
+  document.getElementById("detailMyRatingLabel").textContent = (jeUkazkaKarta || jeTipKarta) ? "Tvoje hodnocení" : "Tvoje obtížnost a hodnocení";
   document.getElementById("detailShortDesc").textContent = item.shortDesc;
   document.getElementById("detailLongDescRow").classList.toggle("hidden", !item.longDesc);
   document.getElementById("detailLongDesc").innerHTML = richValueToHtml(item.longDesc);
@@ -19668,6 +19677,7 @@ function renderPickerList() {
       if (it.deletedAt) return false; // položky v koši nejdou vybrat do tréninku
       if (konceptSkryty(it)) return false; // cizí koncept (kolo 20)
       if (jeVUkazkach(it)) return false; // ukázky pro hráčky se připojují ke cvičení, samostatně ne (kolo 18)
+      if (jeVTipech(it)) return false;   // tipy pro trenéry do tréninku nejdou (kolo 60)
       if (folder && it.folderId !== folder) return false;
       if (!folder && !q) {
         const itFolder = getFolder(it.folderId);
@@ -20091,6 +20101,11 @@ function ukazkyZapisPodleNazvu() {
   if (state.folders.some(x => x && typeof x.ukazky === "boolean")) return;
   state.folders.forEach(x => { if (jeUkazkovaSlozka(x)) x.ukazky = true; });
 }
+/* TIPY PRO TRENÉRY (kolo 60, Mek 7. 12.): složka se zaškrtnutým „Tipy pro trenéry“ (pole tipy). Videa v ní
+   nemají část tréninku, vybavení ani obtížnost, popis je nepovinný a do tréninku nejdou. Na rozdíl
+   od ukázek se nepřipojují ke cvičení a popis mají. Zapíná se jen ručně, ne podle názvu. */
+function jeTipovaSlozka(f) { return !!f && f.tipy === true; }
+function jeVTipech(item) { return !!item && jeTipovaSlozka(getFolder(item.folderId)); }
 /** Video je ve složce s ukázkami (formulář, karta, dlaždice, nabídka). */
 function jeVUkazkach(item) { return !!item && jeUkazkovaSlozka(getFolder(item.folderId)); }
 /** Ukázku jde připojit a pustit: je ve složce s ukázkami, není v koši, má video a funguje. */
@@ -24647,6 +24662,9 @@ function renderFoldersManageList() {
       <label class="folder-hide-toggle" title="Videa z téhle složky jde v editoru tréninku připojit ke cvičení jako ukázku pro hráčky. Ve formuláři a na kartě videa u nich zůstane jen název, složka, štítky a hodnocení.">
         <input type="checkbox" ${jeUkazkovaSlozka(f) ? "checked" : ""} data-field="ukazky"> Ukázky pro hráčky
       </label>
+      <label class="folder-hide-toggle" title="Videa z téhle složky jsou rady pro trenéry, ne cvičení: ve formuláři nemají část tréninku, vybavení ani obtížnost, popis je nepovinný a do tréninku je přidat nejde.">
+        <input type="checkbox" ${jeTipovaSlozka(f) ? "checked" : ""} data-field="tipy"> Tipy pro trenéry
+      </label>
       ${isAdmin ? `<button type="button" class="btn btn-icon btn-danger" data-delete-folder="${esc(f.key)}" aria-label="Smazat složku"><i class="fa-solid fa-trash"></i></button>` : ""}
       ${isAdmin && f.createdByLabel && f.createdBy !== ADMIN_UID ? `<span class="folder-founder-note"><i class="fa-solid fa-user-pen"></i> Založil(a) ${esc(f.createdByLabel)}${f.dateAdded ? `, ${new Date(f.dateAdded).toLocaleDateString("cs-CZ")}` : ""}</span>` : ""}
     </div>
@@ -24662,7 +24680,9 @@ function renderFoldersManageList() {
       // výjimka noSuggest:true, ať se kvůli nové funkci nepřepisují všechny složky.
       else if (field === "noSuggest") { if (inp.checked) delete f.noSuggest; else f.noSuggest = true; }
       // Ukázky (kolo 18): poprvé se nejdřív zapíše stav podle názvu, pak už platí jen zaškrtávátko.
-      else if (field === "ukazky") { ukazkyZapisPodleNazvu(); f.ukazky = inp.checked; }
+      else if (field === "ukazky") { ukazkyZapisPodleNazvu(); f.ukazky = inp.checked; if (inp.checked && f.tipy) { delete f.tipy; row.querySelector("[data-field=tipy]").checked = false; } }
+      // Tipy pro trenéry (kolo 60): buď ukázky, nebo tipy — zapnutím jednoho se druhé vypne.
+      else if (field === "tipy") { if (inp.checked) { f.tipy = true; if (jeUkazkovaSlozka(f)) { ukazkyZapisPodleNazvu(); f.ukazky = false; row.querySelector("[data-field=ukazky]").checked = false; } } else delete f.tipy; }
       else f[field] = field === "label" ? (inp.value.trim() || f.label) : inp.value;
       scheduleSave();
       renderLibrary();
@@ -25161,7 +25181,8 @@ const HELP_DATA = [
     { title: "Štítky a vybavení", icon: "fa-solid fa-tags", qa: [
       { q: "Co jsou štítky a k čemu v knihovně slouží?", a: "Štítky jsou volné popisky (např. „přihrávka“, „mladší žactvo“), podle kterých se dá knihovna filtrovat napříč složkami — jedno video může mít víc štítků najednou." },
       { q: "Podle čeho mi aplikace nabízí štítky a vybavení?", a: "Nahoře jsou ty, které se nejčastěji používají u videí ve složce, kterou máš vybranou; zbytek doplní nejpoužívanější z celé knihovny. Když píšeš, nejdřív se nabídnou ty, které napsaným textem začínají. U vybavení je vždycky první „Bez vybavení“, dokud nic nevybereš.", kw: "naseptavani poradi stitky vybaveni navrhy" },
-      { q: "Proč mi aplikace nechce uložit video?", a: "Hotové video musí mít název, popis, aspoň jeden štítek a aspoň jednu položku vybavení (ukázka jen název a štítky). Když něco chybí, aplikace se zeptá, jestli ho chceš uložit jako koncept; po „Doplnit“ se chybějící pole orámují červeně. Když cvičení žádné pomůcky nepotřebuje, vyber „Bez vybavení“. U starších videí, která popis nemají, se při úpravě popis nevyžaduje.", kw: "nejde ulozit povinne stitky vybaveni nazev popis cerveny ramecek koncept" },
+      { q: "Proč mi aplikace nechce uložit video?", a: "Hotové video musí mít název, popis, aspoň jeden štítek a aspoň jednu položku vybavení (ukázka a tip pro trenéry jen název a štítky). Když něco chybí, aplikace se zeptá, jestli ho chceš uložit jako koncept; po „Doplnit“ se chybějící pole orámují červeně. Když cvičení žádné pomůcky nepotřebuje, vyber „Bez vybavení“. U starších videí, která popis nemají, se při úpravě popis nevyžaduje.", kw: "nejde ulozit povinne stitky vybaveni nazev popis cerveny ramecek koncept" },
+      { q: "Co jsou tipy pro trenéry?", a: "Videa ve složce s tipy pro trenéry jsou rady, ne cvičení — třeba jak vést rozcvičku nebo na co si dát pozor. Ve formuláři u nich není výchozí část tréninku, vybavení ani obtížnost a popis je nepovinný. Do tréninku je přidat nejde. Hodnotit hvězdičkami a komentovat je můžeš jako ostatní videa.", kw: "tipy pro trenery rady slozka bez vybaveni nepovinny popis" },
       { q: "Co je koncept a jak ho dokončím?", a: "Koncept je video, které sis zatím jen předuložil(a) — třeba když nemáš čas vyplnit štítky nebo popis. Pozná se podle přerušovaného okraje a kapsle „Koncept“; ikona tužky s číslem v liště ukáže jen tvoje koncepty. Koncept otevři, doplň, co chybí, a ulož — když už nic nechybí, aplikace se zeptá, jestli ho zveřejnit, nebo nechat jako koncept. Hotový koncept jde zveřejnit i přes tři tečky na kartě → „Zveřejnit“.", kw: "koncept rozpracovane predulozit dokoncit tuzka nedokoncene zverejnit" },
       { q: "Jak vrátím hotové cvičení do konceptu?", a: "Na kartě cvičení ťukni na tři tečky → „Převést na koncept“. Jde to jen u cvičení, která jsi přidal(a) ty (u ukázek pro hráčky ne). Ostatní trenéři ho přestanou vidět v knihovně, kdo ho už má v tréninku, uvidí ho tam dál. Zpátky ho dostaneš přes tři tečky → „Zveřejnit“ a vrátí se na své původní místo mezi ostatními, ne mezi nové. Když tvé cvičení převede na koncept admin, při příštím otevření aplikace se ti to ukáže.", kw: "koncept prevest vratit hotove skryt stahnout zverejnit admin" },
       { q: "Kdo uvidí můj koncept?", a: "Jen ty a admin. Ostatní trenéři ho v knihovně ani v návrzích neuvidí, dokud ho nedokončíš. Do svého tréninku ho ale dát můžeš — a kdo se na tvůj trénink podívá, uvidí ho tam.", kw: "koncept viditelnost ostatni treneri admin skryte" },
