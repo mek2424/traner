@@ -4485,7 +4485,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-12-03 16:01";
+const APP_VERSION = "2026-12-07 10:46";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -5720,6 +5720,16 @@ function jeTextove(item) { return !!item && !String(item.url || "").trim(); }
    Skrývá ho jen aplikace — pravidla Firestore o konceptu nic nevědí. */
 function jeKoncept(item) { return !!item && item.koncept === true; }
 function konceptSkryty(item) { return jeKoncept(item) && item.addedBy !== uidCurrent && uidCurrent !== ADMIN_UID; }
+/* Kolo 60 (Mek 7. 12.): hotové cvičení jde převést zpátky na koncept a zase zveřejnit (třítečkové
+   menu karty). Smí jen autor a admin (1A) — kdokoli jiný by ho převedením skryl i sám sobě.
+   Převedené cvičení si pamatuje původní datum přidání (konceptPuvodniDatum, vrátí se při
+   zveřejnění — 4B) a u převodu adminem cizího cvičení i hlášku pro autora (konceptAdminHlaska, 7B).
+   Zase jen aplikace: pravidla Firestore pole u videí nekontrolují. */
+function smiMenitKoncept(item) {
+  return !!item && isEditor() && !item.deletedAt && (uidCurrent === ADMIN_UID || (!!item.addedBy && item.addedBy === uidCurrent));
+}
+/** Koncept vzniklý převodem hotového cvičení (ne uložením nedodělaného). */
+function jePrevedenyKoncept(item) { return jeKoncept(item) && typeof item.konceptPuvodniDatum === "number"; }
 /** Název videa pro výpisy — koncept smí být bez názvu. */
 function nazevVidea(item) { return (item && item.title) || "(bez názvu)"; }
 /** Štítky položky včetně dopočítaného „Textové cvičení“ (hledání, filtry, detail). */
@@ -6907,6 +6917,7 @@ async function loadUserData() {
   // právě teď má (viz srovnejTokenNaZarizeni). Schválně se na to nečeká — přihlášení se
   // kvůli tomu nemá zdržovat a když to selže, appka tím nemá trpět.
   srovnejTokenNaZarizeni();
+  ukazHlaskyKonceptu(); // kolo 60: admin převedl moje cvičení na koncept
 
   if (loadErrors.length) {
     toast("Nepodařilo se plně načíst: " + loadErrors.join("; ") + ". Zkus obnovit (F5) nebo zkontroluj Firestore pravidla.", 12000, "err");
@@ -7022,6 +7033,7 @@ function subscribeToVideos() {
     if (!changed) return;
     logDebug("[sync] knihovna: přišla změna, videí celkem", Object.keys(state.library).length);
     if (uidCurrent === ADMIN_UID) renderPendingBadge(); // nahlášená videa se počítají z knihovny
+    ukazHlaskyKonceptu(); // kolo 60: admin právě převedl moje cvičení na koncept
     // Stejná opatrnost jako u applyRemoteSharedUpdate: dokud má člověk otevřený formulář,
     // jen se nepřekresluje — data v paměti jsou i tak aktuální.
     const modalOpen = !linkModalBackdrop.classList.contains("hidden")
@@ -8668,9 +8680,14 @@ function openCardContextMenu(itemId, anchorBtn) {
   const pridatDoTreninku = jeVUkazkach(item) ? "" : `<button type="button" data-act="add-to-training"><i class="fa-solid fa-list-check"></i> Přidat do tréninku</button>`;
   // Kolo 51: cvičení z Trenérovy tabulky jde otevřít v Tabulce jako upravitelná kopie (jen s odkazem z Tabulky)
   const upravitVTabulce = item.platform === "tabulka" && jeOdkazTabulky(item.url) ? `<button type="button" data-act="tabulka"><i class="fa-solid fa-pen-ruler"></i> Upravit v Tabulce</button>` : "";
+  // Kolo 60: převod na koncept a zpět (jen autor a admin; ukázku na koncept převést nejde)
+  const konceptAkce = !smiMenitKoncept(item) ? ""
+    : jeKoncept(item) ? `<button type="button" data-act="zverejnit"><i class="fa-regular fa-pen-to-square"></i> Zveřejnit</button>`
+    : (jeVUkazkach(item) ? "" : `<button type="button" data-act="na-koncept"><i class="fa-regular fa-pen-to-square"></i> Převést na koncept</button>`);
   menu.innerHTML = isEditor() ? `
     <button type="button" data-act="fav"><i class="fa-solid fa-star"></i> ${isFavoriteVideo(itemId) ? "Odebrat z oblíbených" : "Přidat do oblíbených"}</button>
     <button type="button" data-act="edit"><i class="fa-solid fa-pen"></i> Upravit</button>
+    ${konceptAkce}
     ${upravitVTabulce}
     <button type="button" data-act="share"><i class="fa-solid fa-share-nodes"></i> ${isVideoShareActive(item) ? "Spravovat sdílení" : "Sdílet odkazem"}</button>
     ${pridatDoTreninku}
@@ -8694,6 +8711,8 @@ function openCardContextMenu(itemId, anchorBtn) {
     oblibenaAnimace(itemId);
   });
   menu.querySelector("[data-act='edit']")?.addEventListener("click", () => { closeCardContextMenu(); openLinkModal(itemId); });
+  menu.querySelector("[data-act='na-koncept']")?.addEventListener("click", () => { closeCardContextMenu(); prevedNaKoncept(itemId); });
+  menu.querySelector("[data-act='zverejnit']")?.addEventListener("click", () => { closeCardContextMenu(); zverejniKoncept(itemId); });
   menu.querySelector("[data-act='tabulka']")?.addEventListener("click", () => { // Kolo 51
     closeCardContextMenu();
     // Kolo 52 (164A): na Androidu kopii převezme aplikace Trenérova tabulka ze společného úložiště (stejná adresa webu)
@@ -9933,7 +9952,9 @@ linkForm.addEventListener("submit", async (e) => {
   const smiBytKoncept = isEditor() && linkModalMode === "normal" && (!upravovaneVideo || jeKoncept(upravovaneVideo));
   let ulozitJakoKoncept = false;
   if (smiBytKoncept) {
-    const chybi = chybiNaHotove();
+    // Převedené hotové cvičení (kolo 60) potřebuje ke zveřejnění jen to, co hotové video — popis ne
+    // (stará videa ho často nemají).
+    const chybi = chybiNaHotove().filter(k => !(k === "desc" && jePrevedenyKoncept(upravovaneVideo)));
     const bezObrazku = !!urlZadany && !(pendingThumbUpload || document.getElementById("thumbPreview").dataset.thumb);
     const slovo = { title: "název", desc: "popis", tags: "štítky", equip: "vybavení" };
     if (chybi.length) {
@@ -9942,6 +9963,12 @@ linkForm.addEventListener("submit", async (e) => {
         { title: "Uložit jako koncept?", confirmLabel: "Uložit jako koncept", cancelLabel: "Doplnit" });
       if (!jako) { showMissingRequiredLinkFields(chybi); return; }
       ulozitJakoKoncept = true;
+    } else if (upravovaneVideo) {
+      // Kolo 60 (2B): úplný koncept se uložením sám nezveřejní — zeptá se. Zpět / Escape = nic neukládat.
+      const volba = await confirmDialog("Nic nechybí. Ostatní trenéři ho uvidí, až ho zveřejníš.",
+        { title: "Zveřejnit?", confirmLabel: "Zveřejnit", cancelLabel: "Nechat koncept", backValue: null });
+      if (volba === null) return;
+      ulozitJakoKoncept = !volba;
     } else if (bezObrazku) {
       // Zpět / Escape tu nesmí znamenat „Hotové“ — vrátí null a nic se neuloží.
       const volba = await confirmDialog("Video nemá obrázek. Uložit jako koncept, nebo jako hotové?",
@@ -10098,7 +10125,9 @@ linkForm.addEventListener("submit", async (e) => {
     longDesc: sanitizeRichHtml(document.getElementById("linkLongDesc").innerHTML),
     timestamp: jeText ? null : parseTimestampToSeconds(document.getElementById("linkTimestamp").value),
     // Dokončený koncept dostane čas dokončení: ostatní ho vidí poprvé, ať je mezi novými (kolo 20).
-    dateAdded: (editingLinkId && !(jeKoncept(existing) && !ulozitJakoKoncept)) ? (state.library[editingLinkId].dateAdded || Date.now()) : Date.now(),
+    // Kolo 60 (4B): převedené cvičení dostane při zveřejnění zpátky původní datum.
+    dateAdded: (editingLinkId && !(jeKoncept(existing) && !ulozitJakoKoncept)) ? (state.library[editingLinkId].dateAdded || Date.now())
+      : ((jePrevedenyKoncept(existing) && existing.konceptPuvodniDatum) || Date.now()),
     // Zařazený tip nese jméno toho, kdo ho poslal, ne admina, který ho zařadil — aby se dal
     // ve filtru „Kdo nahrál" najít pod ním. Filtr ani nic dalšího o tipech nic neví, čte
     // addedBy jako u každého jiného videa.
@@ -10122,7 +10151,11 @@ linkForm.addEventListener("submit", async (e) => {
      - favorite: stará společná hvězdička. Aplikace ji už nečte ani nemění (viz isFavoriteVideo),
        ale dokud si ji admin nepřevedl do profilu, nesmí ji úprava cvičení smazat. */
   // Koncept (kolo 20): jen když ho tak trenér uložil. Hotové video pole nemá vůbec (setDoc bez merge).
-  if (ulozitJakoKoncept) state.library[id].koncept = true;
+  if (ulozitJakoKoncept) {
+    state.library[id].koncept = true;
+    // Kolo 60: převedený koncept si nese původní datum a nepřečtenou hlášku pro autora dál.
+    if (existing) ["konceptPuvodniDatum", "konceptAdminHlaska"].forEach(f => { if (existing[f] !== undefined) state.library[id][f] = existing[f]; });
+  }
   if (existing) {
     ["share", "favorite"].forEach(f => {
       if (existing[f] !== undefined && existing[f] !== null) state.library[id][f] = existing[f];
@@ -10257,6 +10290,73 @@ async function prepniNefunkcniVideo(id) {
   scheduleSave();
   prekresliPoZmeneNefunkcnosti(id);
   toast("Označeno jako nefunkční.");
+}
+/* =========================================================
+   KONCEPT Z HOTOVÉHO CVIČENÍ A ZPĚT (kolo 60, Mek 7. 12. 2026)
+   ========================================================= */
+/** Text popisu bez HTML (DOMParser — obrázky v popisu se při tom nestahují). */
+function popisCviceniText(item) {
+  const html = String((item && item.longDesc) || "");
+  const text = html ? (new DOMParser().parseFromString(html, "text/html").body.textContent || "") : "";
+  return (text || String((item && item.shortDesc) || "")).trim();
+}
+/** Co cvičení chybí na hotové — totéž co chybiNaHotove() ve formuláři, jen nad uloženými daty.
+    Převedené hotové cvičení popis mít nemusí (stará videa ho často nemají). */
+function chybiNaHotoveCviceni(item) {
+  const ukazka = jeVUkazkach(item);
+  const chybi = [];
+  if (!String(item.title || "").trim()) chybi.push("title");
+  if (!ukazka && !jePrevedenyKoncept(item) && !popisCviceniText(item)) chybi.push("desc");
+  if (!(item.tags || []).length) chybi.push("tags");
+  if (!ukazka && !(item.equipment || []).length) chybi.push("equip");
+  return chybi;
+}
+/** Třítečkové menu → „Převést na koncept“ (1A, 3C, 4B, 6B, 7B). */
+async function prevedNaKoncept(id) {
+  const item = state.library[id];
+  if (!item || !smiMenitKoncept(item) || jeKoncept(item) || jeVUkazkach(item)) return;
+  const cizi = uidCurrent === ADMIN_UID && !!item.addedBy && item.addedBy !== uidCurrent;
+  const zprava = cizi
+    ? `„${nazevVidea(item)}“ přestanou ostatní trenéři kromě autora vidět v knihovně. Kdo už ho má v tréninku, uvidí ho tam dál. Autorovi se to ukáže při příštím otevření aplikace.`
+    : `„${nazevVidea(item)}“ přestanou ostatní trenéři vidět v knihovně, dokud ho nezveřejníš. Kdo už ho má v tréninku, uvidí ho tam dál.`;
+  if (!(await confirmDialog(zprava, { title: "Převést na koncept?", confirmLabel: "Převést na koncept" }))) return;
+  if (!state.library[id] || jeKoncept(state.library[id])) return;
+  item.koncept = true;
+  item.konceptPuvodniDatum = typeof item.dateAdded === "number" ? item.dateAdded : 0;
+  if (cizi) item.konceptAdminHlaska = true;
+  scheduleSave();
+  renderLibrary();
+  toast("Převedeno na koncept.", 2500);
+}
+/** Třítečkové menu → „Zveřejnit“ (2B). Když něco chybí, otevře formulář s orámovanými poli. */
+function zverejniKoncept(id) {
+  const item = state.library[id];
+  if (!item || !smiMenitKoncept(item) || !jeKoncept(item)) return;
+  const chybi = chybiNaHotoveCviceni(item);
+  if (chybi.length) { openLinkModal(id); showMissingRequiredLinkFields(chybi); return; }
+  item.dateAdded = (jePrevedenyKoncept(item) && item.konceptPuvodniDatum) || Date.now();
+  delete item.koncept;
+  delete item.konceptPuvodniDatum;
+  delete item.konceptAdminHlaska;
+  scheduleSave();
+  renderLibrary();
+  toast("Hotovo — cvičení teď vidí všichni.", 3500, "ok");
+}
+/** Hláška autorovi, že admin převedl jeho cvičení na koncept (7B) — jednou, pak se pole smaže. */
+function ukazHlaskyKonceptu() {
+  if (!knihovnaNactena || !uidCurrent) return;
+  const moje = Object.entries(state.library).filter(([, it]) => it && jeKoncept(it) && it.konceptAdminHlaska && it.addedBy === uidCurrent && !it.deletedAt);
+  if (!moje.length) return;
+  moje.forEach(([, it]) => { delete it.konceptAdminHlaska; });
+  scheduleSave();
+  if (moje.length === 1) {
+    const [id, it] = moje[0];
+    toast(`Admin vrátil tvé cvičení „${nazevVidea(it)}“ do konceptů.`, 9000, "info", { text: "Ukázat", fn: () => openDetailModal(id) });
+  } else {
+    const n = moje.length;
+    toast(`Admin vrátil ${n} ${n <= 4 ? "tvá cvičení" : "tvých cvičení"} do konceptů.`, 9000, "info",
+      { text: "Ukázat", fn: () => { switchView("library"); konceptOnlyFilter = true; renderLibrary(); } });
+  }
 }
 /** Hlášení od prohlížeče. Prohlížeč nesmí sahat na sdílená data, tak místo označení videa
     napíše k němu komentář — tím se rozsvítí zvoneček a objeví se to v „Co je nového".
@@ -25062,7 +25162,8 @@ const HELP_DATA = [
       { q: "Co jsou štítky a k čemu v knihovně slouží?", a: "Štítky jsou volné popisky (např. „přihrávka“, „mladší žactvo“), podle kterých se dá knihovna filtrovat napříč složkami — jedno video může mít víc štítků najednou." },
       { q: "Podle čeho mi aplikace nabízí štítky a vybavení?", a: "Nahoře jsou ty, které se nejčastěji používají u videí ve složce, kterou máš vybranou; zbytek doplní nejpoužívanější z celé knihovny. Když píšeš, nejdřív se nabídnou ty, které napsaným textem začínají. U vybavení je vždycky první „Bez vybavení“, dokud nic nevybereš.", kw: "naseptavani poradi stitky vybaveni navrhy" },
       { q: "Proč mi aplikace nechce uložit video?", a: "Hotové video musí mít název, popis, aspoň jeden štítek a aspoň jednu položku vybavení (ukázka jen název a štítky). Když něco chybí, aplikace se zeptá, jestli ho chceš uložit jako koncept; po „Doplnit“ se chybějící pole orámují červeně. Když cvičení žádné pomůcky nepotřebuje, vyber „Bez vybavení“. U starších videí, která popis nemají, se při úpravě popis nevyžaduje.", kw: "nejde ulozit povinne stitky vybaveni nazev popis cerveny ramecek koncept" },
-      { q: "Co je koncept a jak ho dokončím?", a: "Koncept je video, které sis zatím jen předuložil(a) — třeba když nemáš čas vyplnit štítky nebo popis. Pozná se podle přerušovaného okraje a kapsle „Koncept“; ikona tužky s číslem v liště ukáže jen tvoje koncepty. Koncept otevři, doplň, co chybí, a ulož — tím se z něj stane hotové video.", kw: "koncept rozpracovane predulozit dokoncit tuzka nedokoncene" },
+      { q: "Co je koncept a jak ho dokončím?", a: "Koncept je video, které sis zatím jen předuložil(a) — třeba když nemáš čas vyplnit štítky nebo popis. Pozná se podle přerušovaného okraje a kapsle „Koncept“; ikona tužky s číslem v liště ukáže jen tvoje koncepty. Koncept otevři, doplň, co chybí, a ulož — když už nic nechybí, aplikace se zeptá, jestli ho zveřejnit, nebo nechat jako koncept. Hotový koncept jde zveřejnit i přes tři tečky na kartě → „Zveřejnit“.", kw: "koncept rozpracovane predulozit dokoncit tuzka nedokoncene zverejnit" },
+      { q: "Jak vrátím hotové cvičení do konceptu?", a: "Na kartě cvičení ťukni na tři tečky → „Převést na koncept“. Jde to jen u cvičení, která jsi přidal(a) ty (u ukázek pro hráčky ne). Ostatní trenéři ho přestanou vidět v knihovně, kdo ho už má v tréninku, uvidí ho tam dál. Zpátky ho dostaneš přes tři tečky → „Zveřejnit“ a vrátí se na své původní místo mezi ostatními, ne mezi nové. Když tvé cvičení převede na koncept admin, při příštím otevření aplikace se ti to ukáže.", kw: "koncept prevest vratit hotove skryt stahnout zverejnit admin" },
       { q: "Kdo uvidí můj koncept?", a: "Jen ty a admin. Ostatní trenéři ho v knihovně ani v návrzích neuvidí, dokud ho nedokončíš. Do svého tréninku ho ale dát můžeš — a kdo se na tvůj trénink podívá, uvidí ho tam.", kw: "koncept viditelnost ostatni treneri admin skryte" },
       { q: "Jak nahraju vlastní obrázek ke cvičení a co je „Původní“?", a: "Ve formuláři cvičení ťukni na „Nahrát vlastní náhled“ a vyber fotku. Hned se otevře ořez: fotku posuň prstem, přibliž dvěma prsty (na počítači kolečkem nebo posuvníkem) a dej „Použít ořez“. U fotky na výšku je zapnutý přepínač „Pruhy“: fotka zůstane celá a po stranách ji doplní rozmazané pruhy; když ho vypneš, fotka se ořízne jako ostatní. U textového cvičení se fotka uloží i v plné ostrosti — v detailu cvičení na ni ťukni a otevře se zvětšená, kde jde přibližovat. Ikonou vlevo od křížku ji dáš úplně přes celý displej (telefon se otočí na šířku), Zpět tenhle režim zase ukončí a křížek fotku zavře. Na iPhonu tahle ikona není — Safari to u obrázků neumí. Stejně tak v prezentaci tréninku: ve fázi Zadání je fotka vedle názvu cvičení. Vlastní obrázek se výměnou odkazu na video nepřepíše; obrázek nového videa se jen nabídne mezi návrhy. Když obrázek změníš, ten předchozí najdeš v úpravě cvičení mezi návrhy jako dlaždici „Původní“ a jedním ťuknutím ho vrátíš.", kw: "fotka obrazek nahled vlastni orez oriznout puvodni vratit ostra zvetsit priblizit cela obrazovka fullscreen displej" },
       { q: "Musí mít video obrázek?", a: "Nemusí, ale hodí se. Když se obrázek nenačte a nic jiného nechybí, aplikace se zeptá, jestli video uložit jako koncept, nebo jako hotové.", kw: "obrazek nahled chybi koncept hotove" },
