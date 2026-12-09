@@ -2308,6 +2308,10 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
 /* Tipy pro trenéry (kolo 61): jako ukázka, ale popis zůstává (nepovinný). */
 #linkForm.je-tip .ne-tip,#detailModalBackdrop.je-tip .ne-tip{display:none !important;}
 #linkForm.je-tip .two-col,#detailModalBackdrop.je-tip .two-col{grid-template-columns:1fr;}
+/* Kolo 62 (Mek 9. 12.): u tipu popis „Popis (nepovinný)“, bez ukázkového textu a bez oranžového proužku. */
+#linkForm:not(.je-tip) .jen-tip{display:none;}
+#linkForm.je-tip #linkLongDesc:empty::before{content:none;}
+#linkForm.je-tip .rte-wrap-desc-nudge:has(.rte-editor:empty){border-left:1px solid var(--line);}
 .seq-group-video-fields{display:none;flex-direction:column;gap:5px;flex:1 1 100%;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);}
 .seq-group-video-fields.open{display:flex;}
 
@@ -2989,7 +2993,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
         <input type="text" id="linkTitle">
       </div>
       <div class="field jen-cviceni">
-        <label for="linkLongDesc">Popiš cvičení</label>
+        <label for="linkLongDesc"><span class="ne-tip">Popiš cvičení</span><span class="jen-tip">Popis (nepovinný)</span></label>
         <div class="rte-wrap rte-wrap-desc-nudge">
           <div class="rte-toolbar">
             <button type="button" class="rte-btn" data-rte-cmd="bold" title="Tučně (Ctrl+B)"><i class="fa-solid fa-bold"></i></button>
@@ -4488,7 +4492,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-12-07 12:24";
+const APP_VERSION = "2026-12-09 14:28";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
