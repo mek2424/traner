@@ -4501,7 +4501,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-12-11 08:50";
+const APP_VERSION = "2026-12-11 09:58";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -22965,14 +22965,18 @@ async function sestavZalohu(naPrubehFotek) {
     const z = await nactiDenikTrenera(u);
     if (u === uidCurrent) denik = z; else deniky[u] = z;
   }));
-  // Lepík Příště (kolo 56): vlastní položky. Obnova je zatím nevrací (jako equipmentRequired);
-  // když se nenačtou, záloha vznikne i tak (lepík je pomůcka, ne data tréninků).
+  // Lepík Příště (kolo 56, kolo 64: i lepíky kolegů a obnova). Když se některý nenačte, záloha
+  // vznikne i tak (Mek 3A — lepík je pomůcka) a uid jde do pristeChybi (hláška po stažení).
   let priste = null;
-  try {
-    const snap = await getDocsFromServer(collection(db, "users", uidCurrent, "priste"));
-    priste = {};
-    snap.forEach(d => { priste[d.id] = d.data(); });
-  } catch (e) { logDebug("[záloha] lepík Příště se nenačetl: " + (e && (e.code || e.message))); }
+  const pristeKolegu = {}, pristeChybi = [];
+  await Promise.all(Object.keys(approved).concat(approved[uidCurrent] ? [] : [uidCurrent]).map(async u => {
+    try {
+      const snap = await getDocsFromServer(collection(db, "users", u, "priste"));
+      const z = {};
+      snap.forEach(d => { z[d.id] = d.data(); });
+      if (u === uidCurrent) priste = z; else pristeKolegu[u] = z;
+    } catch (e) { pristeChybi.push(u); logDebug(`[záloha] lepík Příště (${u}) se nenačetl: ` + (e && (e.code || e.message))); }
+  }));
   const { fotky, chybi: fotkyChybi } = await stahniFotkyDoZalohy(state.library, naPrubehFotek);
   return {
     format: ZALOHA_FORMAT,
@@ -23006,6 +23010,8 @@ async function sestavZalohu(naPrubehFotek) {
     denik,
     deniky,
     priste,
+    pristeKolegu,
+    pristeChybi,
     fotky,
     fotkyChybi
   };
@@ -23053,7 +23059,11 @@ document.getElementById("backupLibraryBtn").addEventListener("click", async () =
   const nN = Object.keys(zaloha.thumbnails || {}).length;
   const nF = Object.keys(zaloha.fotky || {}).length, nC = (zaloha.fotkyChybi || []).length;
   const zaklad = `Záloha stažena — ${nV} ${czPlural(nV, "video", "videa", "videí")}, ${nT} ${czPlural(nT, "trénink", "tréninky", "tréninků")}, ${nF} ${czPlural(nF, "fotka", "fotky", "fotek")}${nN ? `, ${nN} ${czPlural(nN, "starý náhled", "staré náhledy", "starých náhledů")}` : ""}.`;
-  if (nC) toast(`${zaklad} ${nC} ${czPlural(nC, "fotku", "fotky", "fotek")} se nepodařilo stáhnout — detaily v 🐞.`, 10000, "warn");
+  // Kolo 64 (Mek 3A): lepík Příště, který se nenačetl, záloze nebrání, ale řekne se to.
+  const nP = (zaloha.pristeChybi || []).length;
+  const lepik = nP ? ` Lepík Příště se nenačetl u ${nP} ${czPlural(nP, "trenéra", "trenérů", "trenérů")} — detaily v 🐞.` : "";
+  if (nC) toast(`${zaklad} ${nC} ${czPlural(nC, "fotku", "fotky", "fotek")} se nepodařilo stáhnout — detaily v 🐞.${lepik}`, 10000, "warn");
+  else if (nP) toast(zaklad + lepik, 10000, "warn");
   else toast(zaklad);
 });
 
@@ -23106,6 +23116,8 @@ const OBNOVA_OBLASTI = [
   { id: "tipy", nazev: "Tipy", tvary: ["tip", "tipy", "tipů"] },
   { id: "denik", nazev: "Tvůj Deníček", tvary: ["záznam Deníčku", "záznamy Deníčku", "záznamů Deníčku"] },
   { id: "denikyOstatnich", nazev: "Deníčky ostatních", tvary: ["Deníček kolegy", "Deníčky kolegů", "Deníčků kolegů"] },
+  { id: "priste", nazev: "Tvůj lepík Příště", tvary: ["položka lepíku", "položky lepíku", "položek lepíku"] },   // kolo 64
+  { id: "pristeOstatnich", nazev: "Lepíky Příště ostatních", tvary: ["lepík kolegy", "lepíky kolegů", "lepíků kolegů"] },
   { id: "clenove", nazev: "Trenéři a role", tvary: ["trenér", "trenéři", "trenérů"] },
   { id: "profil", nazev: "Tvůj profil", tvary: ["profil", "profily", "profilů"] },
   { id: "profily", nazev: "Profily ostatních", tvary: ["profil kolegy", "profily kolegů", "profilů kolegů"] },
@@ -23373,6 +23385,36 @@ function sestavPlanObnovy(zaloha, dnes) {
     });
   }
 
+  // --- Lepík Příště (kolo 64, Mek 7. 12.: 1B, 2A) ---
+  // Vlastní po položkách jako Deníček; změna = jiný text nebo zaměření (priorita a pořadí se
+  // nepočítají — mění se každým přetažením). Kolegové po trenérech, jen chybějící položky.
+  if (zaloha.priste) {
+    const zP = zaloha.priste, dP = dnes.priste || {};
+    const zam = x => JSON.stringify([...((x && x.zamereni) || [])].sort());
+    Object.keys(zP).forEach(id => {
+      const z = zP[id];
+      if (!z || !z.text) return;
+      const nazev = obnovaUkazkaPoznamky(z.text);
+      const d = dP[id];
+      if (!d) { pridej("priste", id, "chybi", nazev, ""); return; }
+      const pole = [];
+      if (String(z.text || "").trim() !== String(d.text || "").trim()) pole.push("text");
+      if (zam(z) !== zam(d)) pole.push("zaměření");
+      if (pole.length) pridej("priste", id, "zmeneno", nazev, pole.join(" · "));
+    });
+    pribylo.priste = Object.keys(dP).filter(id => dP[id] && !zP[id]).length;
+  }
+  if (zaloha.pristeKolegu) {
+    const dA = (dnes.members && dnes.members.approved) || {}, zA = (zaloha.members && zaloha.members.approved) || {};
+    Object.keys(zaloha.pristeKolegu).forEach(u => {
+      if (u === dnes.uid || !(dA[u] || zA[u])) return;
+      const zP = zaloha.pristeKolegu[u] || {}, dP = (dnes.pristeKolegu || {})[u] || {};
+      const chybi = Object.keys(zP).filter(id => zP[id] && !dP[id]).length;
+      if (!chybi) return;
+      pridej("pristeOstatnich", u, "chybi", jmenoTrenera(u), `Lepík Příště: chybí ${chybi} ${czPlural(chybi, "položka", "položky", "položek")}`, { vychozi: false });
+    });
+  }
+
   // --- Trenéři a role ---
   if (zaloha.members && dnes.members) {
     const zA = zaloha.members.approved || {}, dA = dnes.members.approved || {};
@@ -23452,6 +23494,7 @@ function sestavPlanObnovy(zaloha, dnes) {
   if (!zaloha.tips) chybiVZaloze.push("tipy");
   if (!zaloha.profiles) chybiVZaloze.push("profily ostatních");
   if (!zaloha.deniky) chybiVZaloze.push("Deníčky");
+  if (!zaloha.pristeKolegu) chybiVZaloze.push("lepíky Příště ostatních");   // kolo 64
   return { polozky, pribylo, poznamky, chybiVZaloze };
 }
 
@@ -23487,8 +23530,8 @@ function zavislostiObnovy(plan, vybrane, zaloha) {
       if (rodic && rodic.skupina === "chybi") vynut(rodic.key);
       const v = podleKlice.get(`videa:${p.videoId}`);
       if (v && (v.skupina === "chybi" || v.vKosi)) vynut(v.key);
-    } else if (p.oblast === "denikyOstatnich") {
-      // Deníček trenéra, který dnes v aplikaci není, má smysl jen s vráceným přístupem.
+    } else if (p.oblast === "denikyOstatnich" || p.oblast === "pristeOstatnich") {
+      // Deníček (lepík) trenéra, který dnes v aplikaci není, má smysl jen s vráceným přístupem.
       const c = podleKlice.get(`clenove:${p.id}`);
       if (c && c.skupina === "chybi") vynut(c.key);
     }
@@ -23504,7 +23547,7 @@ function zavislostiObnovy(plan, vybrane, zaloha) {
     se promítnou až po úspěšném zápisu. dnes = čerstvá data ze serveru (sdílení, oblíbené). */
 function prenesObnovuDoStavu(klice, zaloha, st, uidJa, razitko, dnes) {
   const vysl = { pocty: {}, nahledy: {}, clenove: {}, profil: null, klice: {}, doplnenoDoNabidky: 0,
-    ciziTreninky: {}, komentare: [], tipy: {}, profily: {}, denik: {}, deniky: [] };
+    ciziTreninky: {}, komentare: [], tipy: {}, profily: {}, denik: {}, deniky: [], priste: {}, pristeKolegu: [] };
   const vraceneVidea = [];
   const nahradVSeznamu = (seznam, z) => {
     const i = seznam.findIndex(x => x && x.key === z.key);
@@ -23611,6 +23654,16 @@ function prenesObnovuDoStavu(klice, zaloha, st, uidJa, razitko, dnes) {
       const chybi = Object.keys(zD).filter(z => zD[z] && !dD[z]);
       if (id !== uidJa && chybi.length) {
         chybi.forEach(zid => vysl.deniky.push({ u: id, id: zid, data: Object.assign(structuredClone(zD[zid]), { id: zid, restoredAt: razitko }) }));
+        hotovo = true;
+      }
+    } else if (oblast === "priste") {   // kolo 64: vrací se i s prioritou a pořadím
+      const z = (zaloha.priste || {})[id];
+      if (z) { vysl.priste[id] = structuredClone(z); hotovo = true; }
+    } else if (oblast === "pristeOstatnich") {   // kolo 64: jen chybějící položky, s razítkem obnovy
+      const zP = (zaloha.pristeKolegu || {})[id] || {}, dP = ((dnes && dnes.pristeKolegu) || {})[id] || {};
+      const chybi = Object.keys(zP).filter(z => zP[z] && !dP[z]);
+      if (id !== uidJa && chybi.length) {
+        chybi.forEach(zid => vysl.pristeKolegu.push({ u: id, id: zid, data: Object.assign(structuredClone(zP[zid]), { restoredAt: razitko }) }));
         hotovo = true;
       }
     }
@@ -23748,6 +23801,16 @@ async function nactiDnesniStavProObnovu(zaloha) {
     if (e && e.code === "permission-denied") throw new Error("Firestore nedovolil načíst Deníčky. Jsou ve Firebase konzoli nasazená nová pravidla?");
     throw new Error("Nejde se spojit se serverem. Obnova potřebuje spojení — zkus to, až budeš online.");
   }
+  // Lepík Příště (kolo 64) — vlastní vždy, kolegů jen ty, které záloha nese.
+  const priste = {}, pristeKolegu = {};
+  const nactiPriste = async (u, kam) => { const snap = await getDocsFromServer(collection(db, "users", u, "priste")); snap.forEach(d => { kam[d.id] = d.data(); }); };
+  try {
+    await nactiPriste(uidCurrent, priste);
+    await Promise.all(Object.keys((zaloha && zaloha.pristeKolegu) || {}).filter(u => u !== uidCurrent).map(async u => { pristeKolegu[u] = {}; await nactiPriste(u, pristeKolegu[u]); }));
+  } catch (e) {
+    if (e && e.code === "permission-denied") throw new Error("Firestore nedovolil načíst lepíky Příště. Jsou ve Firebase konzoli nasazená nová pravidla?");
+    throw new Error("Nejde se spojit se serverem. Obnova potřebuje spojení — zkus to, až budeš online.");
+  }
   const profilDnes = Object.assign({}, state.profile || {});
   if (state.denik && typeof state.denik.zapnuty === "boolean") profilDnes.denikZapnuty = state.denik.zapnuty;
   if (state.denik && state.denik.vzhled) profilDnes.denikVzhled = state.denik.vzhled;
@@ -23762,7 +23825,7 @@ async function nactiDnesniStavProObnovu(zaloha) {
     favoriteVideos: [...(state.favoriteVideos || [])],
     cueMemory: state.cueMemory || {},
     driveApiKey: state.driveApiKey || "", vapidKey: state.vapidKey || "",
-    comments: komentare, tips: tipy, profiles, denik, deniky
+    comments: komentare, tips: tipy, profiles, denik, deniky, priste, pristeKolegu
   };
 }
 
@@ -24069,6 +24132,25 @@ async function provedObnovu(klice, zaloha, hlas, dnes) {
     if (chybD) problemy.push(`Nepodařilo se zapsat: Deníček (${chybD}).`);
     denikPoZmene();
   }
+  // Lepík Příště (kolo 64): kolegům jen chybějící položky s razítkem obnovy, vlastní běžný zápis.
+  await zapisVse("lepíky Příště ostatních", vysl.pristeKolegu, async ({ u, id, data }) => {
+    await setDoc(doc(db, "users", u, "priste", id), data);
+  });
+  const vlastniPriste = Object.entries(vysl.priste);
+  if (vlastniPriste.length) {
+    let chybP = 0;
+    hlas(`Zapisuju lepík Příště (${vlastniPriste.length})…`);
+    await Promise.all(vlastniPriste.map(async ([id, z]) => {
+      const p = pristePolozkaZ(Object.assign({}, z, { id }));
+      if (!p) return;
+      try {
+        await setDoc(doc(db, "users", uidCurrent, "priste", id), { text: p.text, zamereni: p.zamereni, vytvoreno: p.vytvoreno, upraveno: p.upraveno, priorita: p.priorita, poradi: p.poradi });
+        state.priste.polozky[id] = p;
+      } catch (e) { chybP++; console.error("Obnova položky lepíku selhala:", id, e); }
+    }));
+    if (chybP) problemy.push(`Nepodařilo se zapsat: lepík Příště (${chybP}).`);
+    pristeRender();
+  }
   if (odmitnuto) problemy.push("Firestore část zápisů odmítl — nejspíš ještě nejsou ve Firebase konzoli nasazená nová pravidla.");
 
   /* Kontrola, že vybrané seznamy a tréninky v datech aplikace po uložení opravdu jsou. Když
@@ -24085,6 +24167,7 @@ async function provedObnovu(klice, zaloha, hlas, dnes) {
     if (oblast === "videa") return !state.library[id] || state.library[id].restoredAt !== razitko;
     if (oblast === "treninky") return !state.trainings[id] || state.trainings[id].restoredAt !== razitko;
     if (oblast === "denik") return !state.denik.zaznamy[id];
+    if (oblast === "priste") return !state.priste.polozky[id];   // kolo 64
     return false;
   });
   if (okUlozeni && nezapsano.length) problemy.push(`${nezapsano.length} ${czPlural(nezapsano.length, "položka se", "položky se", "položek se")} nezapsala — mezitím přišla změna odjinud. Otevři obnovu znovu se stejným souborem, ukáže, co ještě chybí.`);
