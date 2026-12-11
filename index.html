@@ -1193,6 +1193,13 @@ main{flex:1;padding:16px;max-width:960px;margin:0 auto;width:100%;min-width:0;}
 .admin-row-sub{display:block;font-size:11.5px;font-weight:400;color:var(--ink-faint);margin-top:2px;}
 .admin-row-chev{color:var(--ink-faint);font-size:12px;}
 .admin-row .pending-inline-count{margin-left:0;}
+.admin-row .pending-inline-count.nefunkcni-pocet{background:var(--chalk);}
+/* Kolo 63 (Mek 11. 12.): filtr nefunkčních videí (jen admin) — kapsle nad kartami (varianta C z náhledu). */
+.nefunkcni-kapsle{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;background:var(--card);border:1.5px solid var(--chalk);color:var(--chalk-dark);border-radius:999px;padding:4px 4px 4px 12px;font-weight:700;font-size:13px;}
+body.dark-mode .nefunkcni-kapsle{color:var(--chalk);}
+.nefunkcni-kapsle.hidden{display:none;}
+.nefunkcni-kapsle button{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;font-size:13px;}
+.nefunkcni-kapsle button:hover{background:color-mix(in srgb,currentColor 12%,transparent);}
 /* Žádosti o přístup jsou ve Správě ve stejné skupině jako řádek Tipy — poslední žádost proto
    čáru pod sebou potřebuje, jinak by splynula s Tipy. */
 #pendingApprovalsList .pending-approval-row:last-child{border-bottom:1px solid var(--line);}
@@ -2724,6 +2731,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
         <span>Složka: <strong id="activeFolderLabel"></strong></span>
         <button type="button" class="manage-link" id="clearFolderFilterBtn">zrušit filtr</button>
       </div>
+      <div id="nefunkcniKapsle" class="nefunkcni-kapsle hidden" role="status"><i class="fa-solid fa-video-slash"></i><span id="nefunkcniKapsleText"></span><button type="button" id="nefunkcniZrusBtn" aria-label="Zrušit filtr"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="chip-collapse chip-panel-card" id="tagFilterCollapse"><div class="chip-panel-inner"><input type="text" class="chip-search-input" id="tagFilterSearch" placeholder="Hledat štítek…"><div class="chip-row chip-panel-scroll" id="tagFilterRow"></div></div></div>
       <div class="chip-collapse chip-panel-card" id="equipFilterCollapse"><div class="chip-panel-inner"><input type="text" class="chip-search-input" id="equipFilterSearch" placeholder="Hledat vybavení…"><div class="chip-row chip-panel-scroll" id="equipFilterRow"></div></div></div>
       <div class="chip-collapse chip-panel-card" id="uploaderFilterCollapse"><div class="chip-panel-inner"><input type="text" class="chip-search-input" id="uploaderFilterSearch" placeholder="Hledat jméno…"><div class="chip-row chip-panel-scroll" id="uploaderFilterRow"></div></div></div>
@@ -3437,6 +3445,7 @@ body.dark-mode .seq-group-video-duration{background:var(--paper);color:var(--cou
       <button type="button" class="admin-row" id="spravaTagsBtn"><i class="fa-solid fa-code-merge"></i><span class="admin-row-label">Sloučit štítky a vybavení</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="spravaEquipReqBtn"><i class="fa-solid fa-toolbox"></i><span class="admin-row-label">Nutné vybavení pro navrhování</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="spravaPartsBtn"><i class="fa-solid fa-sliders"></i><span class="admin-row-label">Části tréninku</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
+      <button type="button" class="admin-row" id="spravaNefunkcniBtn"><i class="fa-solid fa-video-slash"></i><span class="admin-row-label">Nefunkční videa<span class="admin-row-sub">Označená přeškrtnutou kamerou</span></span><span id="nefunkcniInlineCount" class="pending-inline-count nefunkcni-pocet hidden"></span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="spravaPodobnaBtn"><i class="fa-solid fa-clone"></i><span class="admin-row-label">Podobná cvičení</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row" id="openBulkImportBtn"><i class="fa-solid fa-table-list"></i><span class="admin-row-label">Hromadná úprava videí (import)</span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
       <button type="button" class="admin-row hidden" id="stareNahledyBtn"><i class="fa-solid fa-truck-ramp-box" id="stareNahledyIkona"></i><span class="admin-row-label"><span id="stareNahledyNazev">Přestěhovat staré náhledy</span><span class="admin-row-sub" id="stareNahledyStav"></span></span><i class="fa-solid fa-chevron-right admin-row-chev"></i></button>
@@ -4492,7 +4501,7 @@ function videoZeServeru(data) {
   delete v.lastEditedAt;
   return v;
 }
-const APP_VERSION = "2026-12-09 14:56";
+const APP_VERSION = "2026-12-11 08:21";
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 /* Font pro PDF export (Liberation Sans, ořezaný na Latin + Latin Extended-A kvůli velikosti souboru) — jsPDF vestavěné fonty neumí českou diakritiku s háčky. */
 /* Font pro PDF export bydlí v samostatném souboru pdf-fonts.js a načte se až při prvním
@@ -5236,6 +5245,27 @@ function hardDeleteLibraryItem(id) {
   deleteDoc(doc(db, "sharedThumbnails", id)).catch(() => {}); // starý náhled ve Firestore, dokud existuje
 }
 let favOnlyFilter = false;
+/* FILTR NEFUNKČNÍCH VIDEÍ (kolo 63, Mek 11. 12.; jen admin): Správa → Nefunkční videa ukáže v knihovně
+   jen ručně označená nefunkční videa (brokenAt) ze všech složek, i schovaných — ne zmizelá u zdroje
+   (goneAt, ta jsou v Nahlášených videích) a ne koš. Výběr složky, štítků, vybavení, kdo nahrál,
+   konceptů a oblíbených se při zapnutí zruší, hledání platí dál. Vypne se křížkem v kapsli, výběrem
+   složky, odchodem z knihovny nebo obnovením aplikace (nikam se neukládá). */
+let nefunkcniFilter = false;
+function jeNefunkcniVideo(item) { return !!item && !!item.brokenAt && !item.goneAt && !item.deletedAt; }
+function pocetNefunkcnich() { return Object.values(state.library).filter(jeNefunkcniVideo).length; }
+function zapniFiltrNefunkcnich() {
+  if (uidCurrent !== ADMIN_UID) return;
+  if (!pocetNefunkcnich()) { toast("Žádné nefunkční video.", 2500, "info"); return; }
+  spravaModalBackdrop.classList.add("hidden");
+  if (currentView !== "library") switchView("library");
+  activeFolderFilter = null;
+  clearTagEquipFilters();
+  konceptOnlyFilter = false;
+  if (favOnlyFilter) document.getElementById("toggleFavFilterBtn").click();   // vypne hvězdičku i s ikonou
+  nefunkcniFilter = true;
+  renderLibrary();
+  window.scrollTo(0, 0);
+}
 let selectedIds = new Set();
 let openContextMenuEl = null;
 
@@ -8007,6 +8037,7 @@ function switchView(view) {
   if (currentView === "editor" && view !== "editor" && !(view === "denik" && denikFiltr)) { uklidNedotcenyTrenink(); denikPoOdchoduZEditoru(); }
   if (currentView === "denik" && denikFiltr && view !== "editor") { uklidNedotcenyTrenink(); denikPoOdchoduZEditoru(); }
   if (view !== "denik") { denikFiltr = null; denikVzkazOtevrene.clear(); kalZavriVse(); }
+  if (view !== "library") nefunkcniFilter = false; // kolo 63: filtr nefunkčních platí jen do odchodu z knihovny
   currentView = view;
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   document.getElementById("libraryView").classList.toggle("hidden", view !== "library");
@@ -8218,10 +8249,11 @@ function getFilteredLibraryItems() {
   const items = Object.values(state.library).filter(item => {
     if (item.deletedAt) return false; // položky v koši se v běžné knihovně nezobrazují
     if (konceptSkryty(item)) return false;
+    if (nefunkcniFilter && !jeNefunkcniVideo(item)) return false; // kolo 63: jen nefunkční (všechny složky)
     if (konceptOnlyFilter && !jeKoncept(item)) return false;
     if (favOnlyFilter && !isFavoriteVideo(item.id)) return false;
     if (activeFolderFilter && item.folderId !== activeFolderFilter) return false;
-    if (!activeFolderFilter && !q) {
+    if (!activeFolderFilter && !q && !nefunkcniFilter) {
       const itFolder = getFolder(item.folderId);
       if (itFolder && itFolder.hiddenFromMain) return false; // schovaná složka — dokud ji nikdo výslovně nevybere nebo nehledá, aplikace ji v hlavním seznamu vynechá
     }
@@ -8287,12 +8319,17 @@ function renderLibrary() {
     grid.classList.remove("mobile-compact");
   }
   renderKonceptFilterBtn();
+  // Kolo 63: kapsle filtru nefunkčních videí; po opravě posledního zmizí (jako v náhledu).
+  const nefunkcnich = nefunkcniFilter ? pocetNefunkcnich() : 0;
+  document.getElementById("nefunkcniKapsle").classList.toggle("hidden", !nefunkcnich);
+  if (nefunkcnich) document.getElementById("nefunkcniKapsleText").textContent = `Nefunkční · ${nefunkcnich}`;
   const items = getFilteredLibraryItems();
   const usageCounts = computeVideoUsageCounts();
   updateBulkBar();
   if (!items.length) {
     const q = document.getElementById("librarySearch").value.trim().toLowerCase();
-    const msg = q === "pivo"
+    const msg = (nefunkcniFilter && !nefunkcnich) ? { h: "Žádné nefunkční video", p: "", icon: "fa-video" }
+      : q === "pivo"
       ? { h: "Tohle aplikace nenajde.", p: "Ale zasloužil by sis ho. Tak tady je 🍺.", icon: "fa-mug-saucer" }
       : { h: "Zatím žádná videa", p: "Přidej první odkaz tlačítkem nahoře, nebo zkus uvolnit filtry.", icon: "fa-video-slash" };
     grid.innerHTML = `<div style="grid-column:1/-1;">${emptyStateHtml(msg.icon, msg.h, msg.p)}</div>`;
@@ -22118,6 +22155,9 @@ function openSpravaModal() {
   updateNotifyKeyStatus();
   aktualizujStavAutoZalohy();
   obnovRadekStarychNahledu(); // kolo 36
+  const nef = pocetNefunkcnich(); // kolo 63
+  const nefEl = document.getElementById("nefunkcniInlineCount");
+  nefEl.textContent = nef; nefEl.classList.toggle("hidden", !nef);
   spravaModalBackdrop.classList.remove("hidden");
   resetModalScroll(spravaModalBackdrop);
 }
@@ -22314,6 +22354,8 @@ function openPodobnaModal() {
   podobnaNacti(sel.value);
 }
 document.getElementById("spravaPodobnaBtn").addEventListener("click", openPodobnaModal);
+document.getElementById("spravaNefunkcniBtn").addEventListener("click", zapniFiltrNefunkcnich);
+document.getElementById("nefunkcniZrusBtn").addEventListener("click", () => { nefunkcniFilter = false; renderLibrary(); });
 document.getElementById("closePodobnaModalBtn").addEventListener("click", () => { podobnaVypocet++; document.getElementById("podobnaModalBackdrop").classList.add("hidden"); });
 document.getElementById("podobnaSlozka").addEventListener("change", (e) => podobnaNacti(e.target.value));
 document.getElementById("podobnaSeznam").addEventListener("click", (e) => {
@@ -24611,6 +24653,7 @@ folderSidebarBackdrop.addEventListener("click", (e) => {
 });
 document.getElementById("folderRowAll").addEventListener("click", () => {
   activeFolderFilter = null;
+  nefunkcniFilter = false; // kolo 63
   clearTagEquipFilters();
   closeFolderSidebar();
   renderLibrary();
@@ -24636,6 +24679,7 @@ function renderFolderSidebar() {
   list.querySelectorAll(".folder-row").forEach(row => {
     row.addEventListener("click", () => {
       activeFolderFilter = row.dataset.key;
+      nefunkcniFilter = false; // kolo 63
       clearTagEquipFilters();
       folderSidebarBackdrop.classList.add("hidden");
       renderLibrary();
